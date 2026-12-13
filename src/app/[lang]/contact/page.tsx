@@ -37,7 +37,7 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
 
   return (
     <>
-      <PageHero eyebrow={ui.nav.contact[lang]} title={ui.pages.contactTitle[lang]} lead={ui.pages.contactLead[lang]} />
+      <PageHero lang={lang} eyebrow={ui.nav.contact[lang]} title={ui.pages.contactTitle[lang]} lead={ui.pages.contactLead[lang]} />
 
       <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-[1fr_1.4fr]">
         <div className="grid h-fit gap-4">

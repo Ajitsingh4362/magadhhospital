@@ -19,7 +19,7 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
 
   return (
     <>
-      <PageHero eyebrow={ui.nav.about[lang]} title={p.aboutTitle[lang]} lead={p.aboutLead[lang]} />
+      <PageHero lang={lang} eyebrow={ui.nav.about[lang]} title={p.aboutTitle[lang]} lead={p.aboutLead[lang]} />
 
       <section className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-4">

@@ -25,7 +25,7 @@ export default async function FirstAidPage({ params }: PageProps<"/[lang]/first-
 
   return (
     <>
-      <PageHero eyebrow={hi ? "प्राथमिक उपचार" : "First aid"} title={title[lang]} lead={lead[lang]} />
+      <PageHero lang={lang} eyebrow={hi ? "प्राथमिक उपचार" : "First aid"} title={title[lang]} lead={lead[lang]} />
 
       {/* Jump links */}
       <nav className="sticky top-[76px] z-30 border-b border-ink/5 bg-sand/90 backdrop-blur">

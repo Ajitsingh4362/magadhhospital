@@ -30,7 +30,7 @@ export default async function Facilities({ params }: PageProps<"/[lang]/faciliti
 
   return (
     <>
-      <PageHero eyebrow={ui.nav.facilities[lang]} title={ui.pages.facilitiesTitle[lang]} lead={ui.pages.facilitiesLead[lang]} />
+      <PageHero lang={lang} eyebrow={ui.nav.facilities[lang]} title={ui.pages.facilitiesTitle[lang]} lead={ui.pages.facilitiesLead[lang]} />
 
       <section className="mx-auto grid max-w-7xl gap-5 px-5 py-20 sm:grid-cols-2 lg:grid-cols-4">
         {facilities.map(({ icon: Icon, title, text }) => (

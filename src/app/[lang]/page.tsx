@@ -1,17 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Bone, Check, MapPin, Phone, Plus, ScanLine, ShieldCheck, Siren, Zap } from "lucide-react";
-import { EcgLine, ServiceMarquee } from "@/components/decor";
-import { LiveStatus, RotatingWords } from "@/components/live";
-import { HealthTools } from "@/components/health-tools";
-import { Breathe } from "@/components/calm";
-import { Aurora, Wave } from "@/components/soft";
-import { SeasonalCare } from "@/components/season";
 import {
-  faqs, hospital, journey, mapEmbed, mapLink, services, stats, telHref, visibleConcerns, visibleDoctors, visibleServices, waHref, whyUs,
+  ArrowRight, ArrowUpRight, Award, Check, HeartHandshake, MapPinned, Navigation, Phone, Plus, Siren, Sparkles, X,
+} from "lucide-react";
+import {
+  faqs, hospital, journey, mapEmbed, mapLink, services, stats, telHref, visibleConcerns, visibleDoctors, whyUs, type L, type Locale, type Service,
 } from "@/content/site";
 import { ui } from "@/content/ui";
-import { DoctorCard, Eyebrow, SectionHead, ServiceCard } from "@/components/ui";
+import { ServiceIcon } from "@/components/icons";
+import { QuickBook } from "@/components/quick-book";
+import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -23,10 +21,67 @@ const JOURNEY_ART = [
   "/images/journey-recovery.svg",
 ];
 
+/** Traditional open surgery compared with laser / laparoscopic surgery, in plain words. */
+const COMPARE: { label: L; open: L; modern: L }[] = [
+  { label: { en: "Cut", hi: "चीरा" }, open: { en: "One large cut", hi: "एक बड़ा चीरा" }, modern: { en: "A few small cuts, or none with laser", hi: "कुछ छोटे छेद, लेज़र में चीरा नहीं" } },
+  { label: { en: "Blood loss", hi: "खून बहना" }, open: { en: "More", hi: "ज़्यादा" }, modern: { en: "Minimal", hi: "बहुत कम" } },
+  { label: { en: "Pain afterwards", hi: "बाद में दर्द" }, open: { en: "More", hi: "ज़्यादा" }, modern: { en: "Usually less", hi: "आमतौर पर कम" } },
+  { label: { en: "Hospital stay", hi: "अस्पताल में रुकना" }, open: { en: "Longer", hi: "ज़्यादा दिन" }, modern: { en: "Usually shorter", hi: "आमतौर पर कम दिन" } },
+  { label: { en: "Back to daily work", hi: "रोज़ के काम पर वापसी" }, open: { en: "Later", hi: "देर से" }, modern: { en: "Sooner", hi: "जल्दी" } },
+  { label: { en: "Scar", hi: "निशान" }, open: { en: "Large scar", hi: "बड़ा निशान" }, modern: { en: "Small or hardly visible", hi: "छोटा या लगभग नहीं" } },
+];
+
+const WHY_ICONS = [Award, Sparkles, HeartHandshake, MapPinned];
+
 export async function generateMetadata({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   return { ...pageMeta(lang, "", hospital.name[lang], hospital.tagline[lang]), title: { absolute: `${hospital.name[lang]} — ${hospital.place[lang]}` } };
+}
+
+/** One tile of the departments bento grid. */
+function Tile({ s, lang, className = "", tone = "white", image, big }: {
+  s: Service; lang: Locale; className?: string; tone?: "white" | "saffron" | "blue" | "peach" | "photo" | "alert"; image?: string; big?: boolean;
+}) {
+  const tones = {
+    white: "bg-white text-brand-950 ring-1 ring-ink/[0.07]",
+    saffron: "bg-gradient-to-br from-[#f39a3d] via-accent-500 to-accent-600 text-white",
+    blue: "bg-brand-50 text-brand-950 ring-1 ring-brand-600/10",
+    peach: "bg-accent-100 text-brand-950",
+    photo: "bg-brand-950 text-white",
+    alert: "bg-alert text-white",
+  };
+  const dark = tone === "saffron" || tone === "photo" || tone === "alert";
+  return (
+    <Link href={`/${lang}/services/${s.slug}`} className={`group relative isolate flex flex-col overflow-hidden rounded-[1.75rem] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(15,37,87,0.45)] sm:p-7 ${tones[tone]} ${className}`}>
+      {image && (
+        <>
+          <Image src={image} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="-z-10 object-cover transition duration-700 group-hover:scale-105" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950 via-brand-950/60 to-brand-950/10" />
+        </>
+      )}
+      {big && <ServiceIcon name={s.icon} className="absolute -right-10 -top-10 -z-10 size-80 text-white/[0.12]" aria-hidden />}
+      <div className="flex items-start justify-between">
+        <span className={`flex items-center justify-center rounded-2xl ${big ? "size-16" : "size-12"} ${dark ? "bg-white/15 text-white ring-1 ring-white/25" : "bg-white text-accent-600 shadow-sm ring-1 ring-ink/5"}`}>
+          <ServiceIcon name={s.icon} className={big ? "size-8" : "size-6"} />
+        </span>
+        <span className={`flex size-10 items-center justify-center rounded-full transition group-hover:rotate-45 ${dark ? "bg-white/15 ring-1 ring-white/25" : "ring-1 ring-ink/10"}`}>
+          <ArrowUpRight className="size-4" />
+        </span>
+      </div>
+      <div className="mt-auto pt-10">
+        <h3 className={`font-display font-semibold leading-tight ${big ? "text-4xl sm:text-5xl" : "text-xl"}`}>{s.title[lang]}</h3>
+        <p className={`mt-2 leading-relaxed ${big ? "max-w-md text-lg" : "text-[15px]"} ${dark ? "text-white/85" : "text-ink-soft"}`}>{s.short[lang]}</p>
+        {big && (
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {s.treats.map((x) => (
+              <li key={x.en} className="rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold ring-1 ring-white/30">{x[lang]}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Link>
+  );
 }
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -34,491 +89,355 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLocale(lang)) notFound();
   const hi = lang === "hi";
   const s = ui.sections;
-  const featured = visibleServices().filter((x) => x.featured);
-  const women = services.find((x) => x.slug === "gynaecology")!;
-  const lead = visibleDoctors()[0];
-
-  const advanced = [
-    {
-      Icon: Zap,
-      slug: "laser-surgery",
-      title: hi ? "लेज़र सर्जरी" : "Laser surgery",
-      text: hi ? "बवासीर, भगंदर और फिशर, बहुत कम खून बहता है।" : "Piles, fistula and fissure, with minimal blood loss.",
-    },
-    {
-      Icon: ScanLine,
-      slug: "laparoscopic-surgery",
-      title: hi ? "दूरबीन (लेप्रोस्कोपिक) सर्जरी" : "Laparoscopic surgery",
-      text: hi ? "हर्निया, पित्त की थैली, अपेंडिक्स और बच्चेदानी।" : "Hernia, gallbladder, appendix and uterus.",
-    },
-    {
-      Icon: Bone,
-      slug: "fracture-c-arm",
-      title: hi ? "सी-आर्म मशीन" : "C-Arm machine",
-      text: hi ? "टूटी हड्डी को लाइव एक्स-रे में देखकर सही बैठाना।" : "Fractures set accurately under live X-ray.",
-    },
-  ];
+  const by = (slug: string) => services.find((x) => x.slug === slug)!;
+  const [lead, ...otherDoctors] = visibleDoctors();
+  const withPhotos = visibleDoctors().filter((d) => d.photo);
 
   return (
     <>
-      {/* HERO */}
-      <section className="anim-zone relative overflow-hidden bg-[linear-gradient(135deg,#fdf1e4_0%,#f8f6f1_38%,#eaf0fa_72%,#dfe8f8_100%)]">
-        <Aurora specks={6} tone="sunrise" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
-          <div className="animate-rise">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-medium text-brand-800 shadow-sm ring-1 ring-brand-600/15">
-              <MapPin className="size-4 text-accent-500" /> {ui.hero.eyebrow[lang]}
-            </span>
-            <h1 className="mt-7 font-display text-[3.1rem] font-semibold leading-[1.04] text-brand-950 sm:text-7xl">
-              <span className="relative inline-block">
+      {/* HERO: framed navy panel with the theatre photo and a quick-booking card */}
+      <section className="px-3 pt-3 sm:px-4">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
+          <div className="absolute inset-y-0 right-0 -z-10 w-full lg:w-[64%]">
+            <Image
+              src="/images/hero-operation-theatre.webp"
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 64vw, 100vw"
+              className="object-cover object-[60%_50%]"
+            />
+          </div>
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950 via-brand-950/90 to-brand-950/30 lg:via-brand-950/75" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/90 via-transparent" />
+          <div className="grid-lines grid-lines-light absolute inset-0 -z-10" aria-hidden />
+
+          <div className="mx-auto grid max-w-7xl items-end gap-10 px-6 pb-10 pt-16 sm:px-10 lg:grid-cols-[1.3fr_0.7fr] lg:pb-12 lg:pt-24">
+            <div className="animate-rise">
+              <Eyebrow light>{ui.hero.eyebrow[lang]}</Eyebrow>
+              <h1 className="mt-6 font-display text-[3rem] font-semibold leading-[1.02] sm:text-7xl lg:text-[5.2rem]">
                 {ui.hero.title1[lang]}
-                <svg viewBox="0 0 300 24" preserveAspectRatio="none" className="swoosh absolute -bottom-3 left-0 h-4 w-full" aria-hidden>
-                  <defs>
-                    <linearGradient id="swoosh" x1="0" x2="1">
-                      <stop offset="0" stopColor="#e8701a" />
-                      <stop offset="1" stopColor="#f6b443" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M4 16 C 70 4, 160 2, 296 12" fill="none" stroke="url(#swoosh)" strokeWidth="7" strokeLinecap="round" pathLength={1} />
-                </svg>
-              </span>
-              <br />
-              <RotatingWords words={ui.hero.rotating[lang]} />
-            </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft">{ui.hero.sub[lang]}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link
-                href={`/${lang}/contact#book`}
-                className="inline-flex items-center gap-2 rounded-full bg-brand-800 px-7 py-4 font-semibold text-white shadow-xl shadow-brand-800/25 transition hover:bg-brand-900"
-              >
-                {ui.book[lang]} <ArrowRight className="size-4" />
-              </Link>
-              <a
-                href={telHref(hospital.emergencyPhone)}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-semibold text-brand-900 ring-1 ring-ink/10 transition hover:ring-brand-700"
-              >
-                <Phone className="size-4 text-alert" /> {ui.emergency[lang]}: {hospital.emergencyPhone}
-              </a>
-            </div>
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              {[hi ? "लेज़र सर्जरी" : "Laser surgery", hi ? "दूरबीन से ऑपरेशन" : "Laparoscopic surgery", hi ? "सी-आर्म मशीन" : "C-Arm machine"].map((x, i) => (
-                <li key={x} className="flex items-center gap-2 text-ink">
-                  <span className={`flex size-5 items-center justify-center rounded-full text-white ${["bg-brand-600", "bg-accent-500", "bg-brand-800"][i]}`}>
-                    <Check className="size-3" strokeWidth={3} />
+                <br />
+                <span className="text-accent-500">{ui.hero.rotating[lang][2]}</span>
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-brand-50/80">{ui.hero.sub[lang]}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-semibold text-brand-950 transition hover:bg-accent-100">
+                  {hi ? "विभाग देखें" : "See departments"} <ArrowRight className="size-4" />
+                </Link>
+                <a href={telHref(hospital.emergencyPhone)} className="inline-flex items-center gap-2 rounded-full bg-alert px-7 py-4 font-semibold text-white transition hover:brightness-110">
+                  <Phone className="size-4" /> {ui.emergency[lang]}: {hospital.emergencyPhone}
+                </a>
+              </div>
+              {withPhotos.length > 0 && (
+                <Link href={`/${lang}/doctors`} className="mt-10 inline-flex items-center gap-4 rounded-full bg-white/10 py-2 pl-2 pr-5 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/15">
+                  <span className="flex -space-x-3">
+                    {withPhotos.map((d) => (
+                      <Image key={d.slug} src={d.photo!} alt={d.name[lang]} width={44} height={44} className="size-11 rounded-full object-cover object-top ring-2 ring-brand-950" />
+                    ))}
                   </span>
-                  {x}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8"><LiveStatus lang={lang} /></div>
-            <EcgLine className="mt-6 h-12 w-full max-w-md text-accent-500" />
+                  <span className="text-sm leading-tight">
+                    <span className="block font-semibold">{hi ? "हमारे डॉक्टरों से मिलें" : "Meet our doctors"}</span>
+                    <span className="text-white/70">{lead.short} · {hi ? "लेज़र व दूरबीन सर्जन" : "Laser & laparoscopic surgeon"}</span>
+                  </span>
+                </Link>
+              )}
+            </div>
+            <div className="lg:mb-2">
+              <QuickBook lang={lang} />
+            </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="blob absolute -inset-6 bg-gradient-to-br from-[#a9c1ee] via-[#fbe3c4] to-[#f6b77a] opacity-80" aria-hidden />
-            {[
-              { Icon: Zap, c: "bg-accent-500 left-[-1.75rem] top-[30%] float-slower" },
-              { Icon: Bone, c: "bg-brand-800 right-[-1.25rem] top-[58%] float-slow" },
-              { Icon: ScanLine, c: "bg-brand-600 left-[38%] -top-5 float-slow" },
-            ].map(({ Icon, c }, i) => (
-              <span key={i} className={`absolute z-10 hidden size-12 items-center justify-center rounded-2xl text-white shadow-lg ring-4 ring-white/70 sm:flex ${c}`} aria-hidden>
-                <Icon className="size-6" strokeWidth={1.8} />
-              </span>
-            ))}
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[2.5rem] shadow-[0_40px_80px_-30px_rgba(10,26,63,0.55)]">
-              <Image
-                src="/images/hero-operation-theatre.webp"
-                alt={hi ? "आधुनिक ऑपरेशन थिएटर" : "A modern operation theatre"}
-                fill
-                priority
-                sizes="(min-width: 1024px) 560px, 90vw"
-                className="object-cover object-[62%_50%]"
-                data-parallax="0.06"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-950/35 via-transparent" />
-            </div>
-            <div className="float-slow absolute -left-4 bottom-10 flex items-center gap-3 rounded-2xl bg-white p-4 pr-6 shadow-2xl sm:-left-10">
-              <span className="relative flex size-11 items-center justify-center rounded-full bg-accent-100 text-alert">
-                <span className="absolute inset-0 rounded-full bg-accent-500/30 animate-pulse-ring" />
-                <Plus className="size-5" strokeWidth={3} />
-              </span>
-              <span>
-                <span className="block font-display text-2xl font-semibold leading-none text-brand-950">24×7</span>
-                <span className="text-xs text-ink-soft">{ui.hero.badge[lang]}</span>
-              </span>
-            </div>
-            {lead && (
-              <Link
-                href={`/${lang}/doctors#${lead.slug}`}
-                className="float-slower absolute -right-2 top-14 hidden items-center gap-3 rounded-2xl bg-white/95 p-3 pr-5 shadow-xl backdrop-blur sm:flex"
-              >
-                {lead.photo ? (
-                  <Image src={lead.photo} alt="" width={44} height={44} className="size-11 rounded-full object-cover object-top" />
-                ) : (
-                  <span className="flex size-11 items-center justify-center rounded-full bg-brand-800 font-display text-sm font-semibold text-white">{lead.initials}</span>
-                )}
-                <span className="leading-tight">
-                  <span className="block text-sm font-semibold text-brand-950">{lead.name[lang]}</span>
-                  <span className="text-xs text-ink-soft">{lead.short}</span>
-                </span>
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Stats */}
-        <div className="relative mx-auto max-w-7xl px-5 pb-6">
-          <dl className="grid grid-cols-2 overflow-hidden rounded-3xl bg-brand-900 text-white lg:grid-cols-4 lg:divide-x lg:divide-white/10">
-            {stats.map((st) => (
-              <div key={st.value} className="p-7 sm:p-8">
-                <dt className="font-display text-4xl font-semibold text-accent-500">{st.value}</dt>
-                <dd className="mt-2 text-sm text-brand-50/75">{st.label[lang]}</dd>
+          <dl className="mx-auto grid max-w-7xl grid-cols-2 border-t border-white/10 px-6 sm:px-10 lg:grid-cols-4">
+            {stats.map((st, i) => (
+              <div key={st.value} className={`py-6 ${i % 2 ? "pl-6" : "pr-6"} ${i > 0 ? "lg:border-l lg:border-white/10 lg:pl-8" : ""} ${i >= 2 ? "border-t border-white/10 lg:border-t-0" : ""}`}>
+                <dt className="font-display text-3xl font-semibold text-accent-500">{st.value}</dt>
+                <dd className="mt-1 text-sm text-white/70">{st.label[lang]}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      {/* MARQUEE */}
-      <div className="anim-zone mt-16"><ServiceMarquee lang={lang} /></div>
-
-      {/* CONCERN FINDER */}
-      <section className="mx-auto max-w-7xl px-5 pt-24">
-        <div className="reveal rounded-[2rem] bg-white p-8 ring-1 ring-ink/[0.07] sm:p-12">
-          <p className="font-display text-3xl font-semibold text-brand-950 sm:text-4xl">
-            {hi ? "आपको क्या परेशानी है?" : "What brings you in today?"}
+      {/* CONCERNS */}
+      <section className="mx-auto max-w-7xl px-5 pt-10">
+        <div className="reveal flex flex-col gap-5 lg:flex-row lg:items-center">
+          <p className="shrink-0 font-display text-xl font-semibold text-brand-950">
+            {hi ? "आपको क्या परेशानी है?" : "What's troubling you?"}
           </p>
-          <p className="mt-2 text-ink-soft">
-            {hi ? "अपनी समस्या चुनें, हम सही विभाग तक ले चलेंगे।" : "Pick your concern and we'll take you to the right department."}
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {visibleConcerns().map((c) => (
               <Link
                 key={c.slug + c.label.en}
                 href={`/${lang}/services/${c.slug}`}
-                className="group inline-flex items-center gap-2 rounded-full border border-ink/10 bg-sand px-5 py-3 text-[15px] font-medium text-brand-950 transition hover:-translate-y-0.5 hover:border-brand-700 hover:bg-brand-800 hover:text-white"
+                className="rounded-full bg-white px-4 py-2 text-sm font-medium text-brand-900 ring-1 ring-ink/[0.08] transition hover:bg-brand-800 hover:text-white hover:ring-brand-800"
               >
                 {c.label[lang]}
-                <ArrowRight className="size-4 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* DEPARTMENTS */}
+      {/* DEPARTMENTS: bento grid */}
       <section className="mx-auto max-w-7xl px-5 py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHead eyebrow={s.servicesEyebrow[lang]} title={s.servicesTitle[lang]} />
-          <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900">
+          <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-brand-800 ring-1 ring-ink/10 hover:ring-brand-700">
             {ui.viewAll[lang]} <ArrowRight className="size-4" />
           </Link>
         </div>
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((x, i) => (
-            <div key={x.slug} className="reveal flex" style={{ "--d": `${(i % 4) * 90}ms` } as React.CSSProperties}>
-              <ServiceCard s={x} lang={lang} />
+        <div className="mt-12 grid auto-rows-[minmax(230px,auto)] gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Tile s={by("laser-surgery")} lang={lang} tone="saffron" big className="reveal sm:col-span-2 lg:row-span-2" />
+          <Tile s={by("laparoscopic-surgery")} lang={lang} tone="photo" image="/images/laparoscopic-surgery.webp" className="reveal sm:col-span-2" />
+          <Tile s={by("gynaecology")} lang={lang} tone="peach" className="reveal" />
+          <Tile s={by("urology")} lang={lang} tone="blue" className="reveal" />
+          <Tile s={by("fracture-c-arm")} lang={lang} tone="photo" image="/images/c-arm-fracture-care.webp" className="reveal sm:col-span-2" />
+          <Tile s={by("general-surgery")} lang={lang} className="reveal" />
+          <Tile s={by("opd")} lang={lang} tone="blue" className="reveal" />
+        </div>
+        <Link
+          href={`/${lang}/services/emergency`}
+          className="reveal mt-4 flex flex-col gap-4 rounded-[1.75rem] bg-alert/[0.07] p-6 ring-1 ring-alert/15 transition hover:bg-alert/10 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+        >
+          <span className="flex items-center gap-4">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-alert text-white"><Siren className="size-6" /></span>
+            <span>
+              <span className="block text-lg font-semibold text-brand-950">{by("emergency").title[lang]}</span>
+              <span className="text-[15px] text-ink-soft">{by("emergency").short[lang]}</span>
+            </span>
+          </span>
+          <span className="font-display text-2xl font-semibold text-alert">{hospital.emergencyPhones.join(" · ")}</span>
+        </Link>
+      </section>
+
+      {/* COMPARISON: open surgery vs laser / laparoscopic */}
+      <section className="px-3 sm:px-4">
+        <div className="relative overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.06] sm:rounded-[2.5rem]">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 sm:px-10 lg:grid-cols-[0.85fr_1.15fr]">
+            <div className="reveal">
+              <Eyebrow>{s.surgeryEyebrow[lang]}</Eyebrow>
+              <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.1] text-brand-950 sm:text-[3.2rem]">{s.surgeryTitle[lang]}</h2>
+              <p className="mt-5 text-lg leading-relaxed text-ink-soft">{s.surgeryText[lang]}</p>
+              <div className="relative mt-8 aspect-[16/10] overflow-hidden rounded-[1.75rem]">
+                <Image src="/images/laparoscopic-surgery.webp" alt={hi ? "दूरबीन विधि से ऑपरेशन" : "Laparoscopic surgery"} fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover object-[50%_30%]" />
+                <span className="absolute bottom-4 left-4 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-brand-950 shadow-lg">F.M.A.S. · {hi ? "मिनिमल एक्सेस सर्जरी" : "Minimal access surgery"}</span>
+              </div>
             </div>
-          ))}
+            <div className="reveal overflow-hidden rounded-[1.75rem] ring-1 ring-ink/[0.08]">
+              <div className="grid grid-cols-[1fr_1fr_1.2fr] bg-sand text-sm font-semibold">
+                <span className="p-4 sm:p-5" />
+                <span className="p-4 text-ink-soft sm:p-5">{hi ? "पुराना ऑपरेशन" : "Open surgery"}</span>
+                <span className="bg-brand-800 p-4 text-white sm:p-5">{hi ? "लेज़र / दूरबीन" : "Laser / laparoscopic"}</span>
+              </div>
+              {COMPARE.map((row) => (
+                <div key={row.label.en} className="grid grid-cols-[1fr_1fr_1.2fr] border-t border-ink/[0.06] text-[15px]">
+                  <span className="p-4 font-semibold text-brand-950 sm:p-5">{row.label[lang]}</span>
+                  <span className="flex items-start gap-2 p-4 text-ink-soft sm:p-5">
+                    <X className="mt-0.5 size-4 shrink-0 text-ink-soft/50" /> {row.open[lang]}
+                  </span>
+                  <span className="flex items-start gap-2 bg-brand-50 p-4 font-medium text-brand-900 sm:p-5">
+                    <Check className="mt-0.5 size-4 shrink-0 text-accent-600" strokeWidth={3} /> {row.modern[lang]}
+                  </span>
+                </div>
+              ))}
+              <p className="border-t border-ink/[0.06] bg-sand/60 p-4 text-xs text-ink-soft sm:px-5">
+                {hi ? "कौन-सी विधि आपके लिए सही है, यह डॉक्टर जाँच के बाद तय करते हैं।" : "Which method suits you is decided by the doctor after examining you."}
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ADVANCED SURGERY */}
-      <Wave fill="#0a1a3f" className="mt-8" />
-      <section className="anim-zone relative -mt-px overflow-hidden bg-brand-950 text-white">
-        <div className="dots absolute inset-0" aria-hidden />
-        <div className="absolute -right-40 top-10 size-[34rem] rounded-full bg-[radial-gradient(closest-side,rgba(36,87,176,0.45),transparent)]" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 lg:grid-cols-[1fr_1.05fr]">
-          <div className="relative mx-auto grid w-full max-w-lg grid-cols-[1.1fr_1fr] gap-4">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl">
-              <Image src="/images/laparoscopic-surgery.webp" alt={hi ? "दूरबीन विधि से ऑपरेशन" : "Laparoscopic surgery"} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover" />
+      {/* DOCTOR SPOTLIGHT */}
+      <section className="mx-auto max-w-7xl px-5 py-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="reveal relative mx-auto w-full max-w-md">
+            <div className="absolute -left-4 -top-4 size-40 rounded-full bg-accent-100" aria-hidden />
+            <div className="absolute -bottom-5 -right-5 size-56 rounded-[2.5rem] bg-brand-100" aria-hidden />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-30px_rgba(10,26,63,0.5)]">
+              {lead.photo ? (
+                <Image src={lead.photo} alt={lead.name[lang]} fill sizes="(min-width: 1024px) 440px, 90vw" className="object-cover object-top" />
+              ) : (
+                <DoctorAvatar d={lead} size="lg" />
+              )}
             </div>
-            <div className="mt-14 grid gap-4">
-              <div className="relative aspect-square overflow-hidden rounded-[2rem] shadow-2xl">
-                <Image src="/images/c-arm-fracture-care.webp" alt={hi ? "सी-आर्म मशीन" : "C-Arm machine"} fill sizes="(min-width: 1024px) 260px, 45vw" className="object-cover" />
-              </div>
-              <div className="rounded-[1.5rem] bg-accent-500 p-5 shadow-xl">
-                <p className="font-display text-3xl font-semibold leading-none">F.M.A.S.</p>
-                <p className="mt-2 text-sm leading-snug text-white/90">{hi ? "मिनिमल एक्सेस सर्जरी में फ़ेलोशिप" : "Fellowship in minimal access surgery"}</p>
-              </div>
+            <div className="absolute -right-3 top-8 rounded-2xl bg-white p-4 shadow-xl sm:-right-8">
+              <p className="font-display text-2xl font-semibold text-brand-950">M.S.</p>
+              <p className="text-xs text-ink-soft">{hi ? "सर्जन" : "Surgeon"}</p>
+            </div>
+            <div className="absolute -left-3 bottom-10 flex items-center gap-3 rounded-2xl bg-brand-900 p-4 pr-5 text-white shadow-xl sm:-left-8">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-accent-500"><Sparkles className="size-5" /></span>
+              <span className="leading-tight">
+                <span className="block font-semibold">F.M.A.S.</span>
+                <span className="text-xs text-white/70">{hi ? "मिनिमल एक्सेस सर्जरी" : "Minimal access surgery"}</span>
+              </span>
             </div>
           </div>
-          <div>
-            <Eyebrow light>{s.surgeryEyebrow[lang]}</Eyebrow>
-            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.1] sm:text-5xl">{s.surgeryTitle[lang]}</h2>
-            <p className="mt-6 text-lg leading-relaxed text-brand-50/75">{s.surgeryText[lang]}</p>
-            <ul className="mt-10 grid gap-3">
-              {advanced.map(({ Icon, slug, title, text }) => (
-                <li key={slug}>
-                  <Link href={`/${lang}/services/${slug}`} className="group flex items-center gap-5 rounded-2xl border border-white/10 bg-white/[0.04] p-5 transition hover:border-accent-500/60 hover:bg-white/[0.08]">
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-500 text-white"><Icon className="size-6" strokeWidth={1.8} /></span>
-                    <span className="flex-1">
-                      <span className="block text-lg font-semibold">{title}</span>
-                      <span className="text-[15px] text-brand-50/70">{text}</span>
-                    </span>
-                    <ArrowRight className="size-5 shrink-0 text-white/50 transition group-hover:translate-x-1 group-hover:text-accent-500" />
-                  </Link>
+
+          <div className="reveal">
+            <Eyebrow>{s.doctorsEyebrow[lang]}</Eyebrow>
+            <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.1] text-brand-950 sm:text-[3.2rem]">{lead.name[lang]}</h2>
+            <p className="mt-3 text-lg font-medium text-accent-600">{lead.role[lang]}</p>
+            <div className="mt-5"><DegreeBadges degrees={lead.degrees} /></div>
+            <p className="mt-6 text-lg leading-relaxed text-ink-soft">{lead.bio[lang]}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={`/${lang}/contact#book`} className="inline-flex items-center gap-2 rounded-full bg-brand-800 px-6 py-3.5 font-semibold text-white transition hover:bg-brand-900">
+                {ui.book[lang]} <ArrowRight className="size-4" />
+              </Link>
+              <Link href={`/${lang}/doctors#${lead.slug}`} className="rounded-full px-6 py-3.5 font-semibold text-brand-800 ring-1 ring-ink/10 transition hover:ring-brand-700">
+                {hi ? "पूरी प्रोफ़ाइल" : "Full profile"}
+              </Link>
+            </div>
+            {otherDoctors.length > 0 && (
+              <div className="mt-10 grid gap-4">
+                {otherDoctors.map((d) => <DoctorCard key={d.slug} d={d} lang={lang} />)}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* WOMEN'S CARE */}
+      <section className="mx-auto max-w-7xl px-5">
+        <div className="reveal relative grid overflow-hidden rounded-[2rem] bg-gradient-to-br from-accent-100 via-[#fff4e8] to-white ring-1 ring-accent-500/15 sm:rounded-[2.5rem] lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="p-8 sm:p-12">
+            <Eyebrow>{s.womenEyebrow[lang]}</Eyebrow>
+            <h2 className="mt-5 font-display text-4xl font-semibold leading-[1.1] text-brand-950 sm:text-5xl">{s.womenTitle[lang]}</h2>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{s.womenText[lang]}</p>
+            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+              {by("gynaecology").treats.map((p) => (
+                <li key={p.en} className="flex items-center gap-3 rounded-2xl bg-white/80 px-4 py-3 font-medium text-brand-950 ring-1 ring-ink/5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-500 text-white"><Check className="size-3.5" strokeWidth={3} /></span>
+                  {p[lang]}
                 </li>
               ))}
             </ul>
+            <Link href={`/${lang}/services/gynaecology`} className="mt-8 inline-flex items-center gap-2 font-semibold text-brand-800 hover:text-brand-950">
+              {ui.learnMore[lang]} <ArrowRight className="size-4" />
+            </Link>
           </div>
-        </div>
-      </section>
-      <Wave fill="#0a1a3f" flip className="-mt-px" />
-
-      {/* WOMEN'S CARE */}
-      <section className="anim-zone mx-auto grid max-w-7xl items-center gap-14 px-5 pt-24 lg:grid-cols-2">
-        <div className="reveal">
-          <Eyebrow>{s.womenEyebrow[lang]}</Eyebrow>
-          <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.1] text-brand-950 sm:text-5xl">{s.womenTitle[lang]}</h2>
-          <p className="mt-6 text-lg leading-relaxed text-ink-soft">{s.womenText[lang]}</p>
-          <ul className="mt-8 space-y-3">
-            {women.treats.map((p) => (
-              <li key={p.en} className="flex items-start gap-3 text-ink">
-                <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-500 text-white"><Check className="size-3" strokeWidth={3} /></span>
-                {p[lang]}
-              </li>
-            ))}
-          </ul>
-          <Link href={`/${lang}/services/${women.slug}`} className="mt-10 inline-flex items-center gap-2 rounded-full bg-brand-800 px-6 py-3.5 font-semibold text-white transition hover:bg-brand-900">
-            {ui.learnMore[lang]} <ArrowRight className="size-4" />
-          </Link>
-        </div>
-        <div className="relative">
-          <div className="relative mx-auto flex aspect-square max-w-md items-center justify-center rounded-full border border-brand-600/10">
-            <div className="absolute inset-8 rounded-full border border-brand-600/10" />
-            {/* Mother-and-newborn illustration (designed in Figma) in a warm locket */}
-            <div className="absolute inset-12 overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_35%,#fff7ef_0%,#fde9d3_60%,#f9d4b0_100%)] shadow-[0_30px_70px_-30px_rgba(199,92,14,0.55)] sm:inset-16">
-              <div className="float-slower absolute inset-x-[8%] bottom-0 top-[6%]">
-                <Image
-                  src="/images/maternity-illustration.svg"
-                  alt={hi ? "नवजात शिशु को गोद में लिए माँ" : "A mother holding her newborn baby"}
-                  fill
-                  sizes="(min-width: 1024px) 360px, 70vw"
-                  className="object-contain object-bottom"
-                />
-              </div>
-            </div>
-            {[
-              { t: hi ? "नॉर्मल डिलीवरी" : "Normal delivery", c: "left-0 top-16" },
-              { t: hi ? "सिजेरियन (LSCS)" : "LSCS (cesarean)", c: "right-0 top-1/3" },
-              { t: hi ? "बच्चेदानी व ओवरी" : "Uterus & ovary", c: "bottom-12 left-4" },
-            ].map((b) => (
-              <span key={b.t} className={`absolute ${b.c} rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-950 shadow-xl ring-1 ring-ink/5`}>
-                {b.t}
-              </span>
-            ))}
+          <div className="relative min-h-80">
+            <div className="absolute bottom-0 left-1/2 size-[22rem] -translate-x-1/2 translate-y-1/4 rounded-full bg-white/70" aria-hidden />
+            <Image
+              src="/images/maternity-illustration.svg"
+              alt={hi ? "नवजात शिशु को गोद में लिए माँ" : "A mother holding her newborn baby"}
+              fill
+              sizes="(min-width: 1024px) 420px, 80vw"
+              className="object-contain object-bottom px-6 pt-8"
+            />
           </div>
         </div>
       </section>
 
-      {/* PATIENT JOURNEY */}
-      <section className="mx-auto max-w-7xl px-5 pt-24">
-        <SectionHead
-          eyebrow={hi ? "कैसे काम करते हैं" : "How it works"}
-          title={hi ? "पहली कॉल से पूरी रिकवरी तक" : "From first call to full recovery"}
-        />
-        <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 md:gap-6 lg:grid-cols-4">
+      {/* PATIENT JOURNEY: connected timeline */}
+      <section className="mx-auto max-w-7xl px-5 py-24">
+        <SectionHead center eyebrow={hi ? "कैसे काम करते हैं" : "How it works"} title={hi ? "पहली कॉल से पूरी रिकवरी तक" : "From first call to full recovery"} />
+        <div className="relative mt-16">
+        <div className="absolute left-[12%] right-[12%] top-[5.5rem] hidden border-t-2 border-dashed border-brand-600/25 lg:block" aria-hidden />
+        <ol className="relative grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {journey.map((j, i) => (
-            <li key={j.title.en} className="reveal group relative" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
-              <div className={`relative aspect-[16/10] overflow-hidden rounded-[2rem] sm:aspect-[5/4] ${i % 2 ? "bg-[radial-gradient(circle_at_50%_40%,#fff6ec_0%,#fde9d3_100%)]" : "bg-[radial-gradient(circle_at_50%_40%,#f4f7fd_0%,#dfe8f8_100%)]"}`}>
-                <Image
-                  src={JOURNEY_ART[i]}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
-                  className="object-contain object-bottom px-5 pt-4 transition duration-500 group-hover:scale-[1.04]"
-                />
+            <li key={j.title.en} className="reveal relative text-center" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
+              <div className={`relative mx-auto size-44 overflow-hidden rounded-full ring-8 ring-sand ${i % 2 ? "bg-accent-100" : "bg-brand-50"}`}>
+                <Image src={JOURNEY_ART[i]} alt="" fill sizes="176px" className="object-contain object-bottom px-3 pt-4" />
               </div>
-              <span className="relative -mt-7 ml-6 flex size-14 items-center justify-center rounded-full bg-brand-800 font-display text-xl font-semibold text-white ring-8 ring-sand">
+              <span className="relative mx-auto -mt-5 flex size-10 items-center justify-center rounded-full bg-brand-800 font-display font-semibold text-white ring-4 ring-sand">
                 {i + 1}
               </span>
-              <h3 className="mt-6 text-lg font-semibold text-brand-950">{j.title[lang]}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{j.text[lang]}</p>
+              <h3 className="mt-4 text-lg font-semibold text-brand-950">{j.title[lang]}</h3>
+              <p className="mx-auto mt-2 max-w-xs text-[15px] leading-relaxed text-ink-soft">{j.text[lang]}</p>
             </li>
           ))}
         </ol>
+        </div>
       </section>
 
       {/* WHY US */}
-      <section className="anim-zone relative isolate mx-auto max-w-7xl px-5 py-24">
-        {/* Logo leaf as a faint, slowly turning watermark, clipped on small screens so the page never scrolls sideways */}
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden lg:overflow-visible" aria-hidden>
-          <div className="absolute -right-20 top-2 sm:-right-10 sm:top-4 lg:-right-24 lg:-top-6">
-            <div className="seal-watermark size-[15rem] bg-brand-700 opacity-[0.06] sm:size-[22rem] sm:opacity-[0.07] lg:size-[30rem]" />
-          </div>
-        </div>
-        <SectionHead eyebrow={s.whyEyebrow[lang]} title={s.whyTitle[lang]} />
-        <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:grid-cols-4">
-          {whyUs.map((w, i) => (
-            <div key={w.title.en} className="reveal bg-sand p-8 transition hover:bg-white" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
-              <span className="font-display text-5xl font-light text-accent-500/80">0{i + 1}</span>
-              <h3 className="mt-6 text-lg font-semibold text-brand-950">{w.title[lang]}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{w.text[lang]}</p>
+      <section className="px-3 sm:px-4">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
+          <div className="grid-lines grid-lines-light absolute inset-0" aria-hidden />
+          <Image src="/images/logo.svg" alt="" width={420} height={462} className="absolute -bottom-24 -left-16 h-[30rem] w-auto opacity-[0.06]" aria-hidden />
+          <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-20 sm:px-10 lg:grid-cols-[0.9fr_1.1fr]">
+            <div>
+              <SectionHead light eyebrow={s.whyEyebrow[lang]} title={s.whyTitle[lang]} />
+              <p className="mt-8 max-w-md border-l-2 border-accent-500 pl-5 font-display text-2xl leading-snug text-white/90">
+                “{ui.pages.missionText[lang]}”
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* HEALTH TOOLS */}
-      <section className="mx-auto max-w-7xl px-5 pb-24">
-        <HealthTools lang={lang} />
-      </section>
-
-      {/* EMERGENCY BAND */}
-      <section className="anim-zone relative overflow-hidden bg-gradient-to-br from-[#b4232f] via-alert to-[#e2552f] text-white">
-        <EcgLine className="absolute inset-x-0 bottom-0 h-24 w-full text-white/30" />
-        <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-10 px-5 py-20 lg:flex-row lg:items-center">
-          <div className="reveal">
-            <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80">
-              <Siren className="size-5" /> {ui.emergency[lang]} · 24×7
-            </p>
-            <h2 className="mt-4 max-w-2xl font-display text-4xl font-semibold leading-tight sm:text-6xl">
-              {hi ? "इमरजेंसी में एक पल भी न गँवाएँ।" : "In an emergency, don't lose a minute."}
-            </h2>
-            <p className="mt-4 max-w-xl text-lg text-white/85">
-              {hi
-                ? "दुर्घटना, हड्डी टूटना, पथरी का तेज़ दर्द या प्रसव पीड़ा: सीधे कॉल करें। पहला नंबर न लगे तो अगला मिलाएँ।"
-                : "Accident, fracture, severe stone pain or labour pain: call us directly. If the first number is busy, try the next."}
-            </p>
-            <Link href={`/${lang}/first-aid`} className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold transition hover:bg-white hover:text-alert">
-              {hi ? "पहुँचने तक क्या करें? प्राथमिक उपचार देखें" : "What to do until you reach us? First aid"} <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="reveal grid w-full gap-3 sm:w-auto">
-            {hospital.emergencyPhones.map((p, i) => (
-              <a
-                key={p}
-                href={telHref(p)}
-                className={`group flex items-center gap-4 rounded-[1.5rem] bg-white text-alert shadow-2xl transition hover:scale-[1.02] ${i === 0 ? "p-4 pr-8" : "p-3 pr-8"}`}
-              >
-                <span className={`relative flex items-center justify-center rounded-full bg-alert text-white ${i === 0 ? "size-14" : "size-11"}`}>
-                  {i === 0 && <span className="absolute inset-0 rounded-full bg-alert/40 animate-pulse-ring" />}
-                  <Phone className={i === 0 ? "relative size-6" : "relative size-5"} />
-                </span>
-                <span>
-                  {i === 0 && <span className="block text-sm font-medium text-ink-soft">{ui.callNow[lang]}</span>}
-                  <span className={`font-display font-semibold tracking-tight ${i === 0 ? "text-3xl sm:text-4xl" : "text-2xl"}`}>{p}</span>
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* DOCTORS */}
-      <section className="bg-sand-dark/60 py-24">
-        <div className="mx-auto max-w-7xl px-5">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHead eyebrow={s.doctorsEyebrow[lang]} title={s.doctorsTitle[lang]} />
-            <Link href={`/${lang}/doctors`} className="inline-flex items-center gap-2 font-semibold text-brand-700 hover:text-brand-900">
-              {ui.viewAll[lang]} <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleDoctors().map((d, i) => (
-              <div key={d.slug} className="reveal" style={{ "--d": `${i * 120}ms` } as React.CSSProperties}>
-                <DoctorCard d={d} lang={lang} />
-              </div>
-            ))}
-            <div className="reveal flex flex-col justify-between overflow-hidden rounded-3xl bg-brand-900 p-8 text-white sm:col-span-2 lg:col-span-1" style={{ "--d": "240ms" } as React.CSSProperties}>
-              <div>
-                <Image src="/images/logo.svg" alt="" width={48} height={53} className="h-14 w-auto" />
-                <p className="mt-8 font-display text-3xl font-semibold leading-tight">
-                  {hi ? "डॉक्टर से मिलने का समय लें" : "Book a time with our doctors"}
-                </p>
-                <p className="mt-3 text-brand-50/75">{hospital.hours.opd[lang]}</p>
-              </div>
-              <div className="mt-10 flex flex-wrap gap-3">
-                <Link href={`/${lang}/contact#book`} className="rounded-full bg-accent-500 px-6 py-3 font-semibold transition hover:bg-accent-600">
-                  {ui.book[lang]}
-                </Link>
-                <a href={telHref(hospital.phones[0])} className="rounded-full border border-white/30 px-6 py-3 font-semibold transition hover:bg-white hover:text-brand-900">
-                  {ui.callNow[lang]}
-                </a>
-              </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {whyUs.map((w, i) => {
+                const Icon = WHY_ICONS[i % WHY_ICONS.length];
+                return (
+                  <div key={w.title.en} className="reveal rounded-[1.5rem] bg-white/[0.05] p-6 ring-1 ring-white/10" style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-accent-500"><Icon className="size-5" /></span>
+                    <h3 className="mt-5 text-lg font-semibold">{w.title[lang]}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-white/70">{w.text[lang]}</p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* A MOMENT OF CALM */}
-      <section className="anim-zone relative overflow-hidden bg-gradient-to-b from-sand via-[#edf2fb] to-sand py-28">
-        <Aurora className="opacity-70" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 lg:grid-cols-2">
-          <div className="reveal text-center lg:text-left">
-            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-brand-700">
-              {hi ? "एक पल रुकिए" : "Pause for a moment"}
-            </p>
-            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.2] text-brand-950 sm:text-5xl">
-              {hi ? <>ऑपरेशन का डर स्वाभाविक है।<br /><span className="text-brand-700">आप अकेले नहीं हैं।</span></> : <>Fear of an operation is natural.<br /><span className="text-brand-700">You are not alone.</span></>}
-            </h2>
-            <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-ink-soft lg:mx-0">
-              {hi
-                ? "हम हर सवाल का धैर्य से जवाब देते हैं, ऑपरेशन से पहले हर कदम समझाते हैं, और रिकवरी तक आपके और आपके परिवार के साथ रहते हैं।"
-                : "We answer every question patiently, explain each step before the operation, and stay beside you and your family until you recover."}
-            </p>
-            <p className="mt-8 text-sm text-ink-soft">
-              {hi ? "गोले के साथ साँस लें, बस एक मिनट।" : "Breathe with the circle, just for a minute."}
-            </p>
-          </div>
-          <div className="reveal"><Breathe lang={lang} /></div>
-        </div>
-      </section>
-
-      {/* SEASONAL CARE */}
-      <section className="mx-auto max-w-7xl px-5 pt-24">
-        <SeasonalCare lang={lang} />
-      </section>
-
-      {/* FAQ */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[1fr_1.4fr]">
-        <div>
-          <SectionHead eyebrow={s.faqEyebrow[lang]} title={s.faqTitle[lang]} />
-          <div className="mt-8 flex items-start gap-3 rounded-2xl bg-brand-50 p-5 text-sm text-brand-900">
-            <ShieldCheck className="size-5 shrink-0 text-brand-700" />
-            {ui.pages.missionText[lang]}
-          </div>
-        </div>
-        <div className="divide-y divide-ink/10 border-y border-ink/10">
-          {faqs.map((f) => (
-            <details key={f.q.en} className="group py-6">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold text-brand-950">
-                {f.q[lang]}
-                <Plus className="size-5 shrink-0 text-accent-500 transition group-open:rotate-45" />
-              </summary>
-              <p className="mt-3 leading-relaxed text-ink-soft">{f.a[lang]}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA + MAP */}
-      <section className="mx-auto max-w-7xl px-5 pb-24">
-        <div className="reveal grid overflow-hidden rounded-[2rem] bg-brand-950 text-white lg:grid-cols-2">
-          <div className="p-10 sm:p-14">
-            <h2 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">{s.ctaTitle[lang]}</h2>
-            <p className="mt-5 max-w-md text-lg text-white/85">{s.ctaText[lang]}</p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <a href={waHref()} target="_blank" rel="noopener" className="rounded-full bg-[#25D366] px-6 py-3.5 font-semibold text-white transition hover:brightness-110">
-                {ui.whatsapp[lang]}
-              </a>
-              <a href={telHref(hospital.phones[0])} className="rounded-full bg-accent-500 px-6 py-3.5 font-semibold transition hover:bg-accent-600">
-                {ui.callNow[lang]}
-              </a>
-            </div>
-            <a href={mapLink} target="_blank" rel="noopener" className="mt-10 flex items-start gap-3 text-white/90 hover:text-white">
-              <MapPin className="mt-1 size-5 shrink-0" />
-              <span>{hospital.address[lang]}<br /><span className="text-sm underline underline-offset-4">{ui.directions[lang]}</span></span>
-            </a>
-          </div>
+      {/* VISIT + EMERGENCY */}
+      <section className="mx-auto grid max-w-7xl gap-4 px-5 pt-24 lg:grid-cols-[1.35fr_1fr]">
+        <div className="reveal overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.07]">
           <iframe
             title={s.visitTitle[lang]}
             src={mapEmbed}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="h-full min-h-80 w-full border-0 grayscale-[30%]"
+            className="h-72 w-full border-0"
           />
+          <div className="flex flex-col gap-5 p-7 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-2xl font-semibold text-brand-950">{s.visitTitle[lang]}</p>
+              <p className="mt-1 max-w-md text-ink-soft">{hospital.address[lang]}</p>
+            </div>
+            <a href={mapLink} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-800 px-5 py-3 font-semibold text-white transition hover:bg-brand-900">
+              <Navigation className="size-4" /> {ui.directions[lang]}
+            </a>
+          </div>
+        </div>
+        <div className="reveal relative flex flex-col overflow-hidden rounded-[2rem] bg-alert p-7 text-white sm:p-9">
+          <Siren className="absolute -bottom-8 -right-8 size-44 text-white/[0.08]" aria-hidden />
+          <p className="flex items-center gap-2 text-sm font-semibold text-white/85"><Siren className="size-5" /> {ui.emergencyBar[lang]}</p>
+          <p className="mt-4 font-display text-3xl font-semibold leading-tight">
+            {hi ? "इमरजेंसी में देर न करें, सीधे कॉल करें।" : "In an emergency, don't wait. Call us."}
+          </p>
+          <div className="mt-6 grid gap-2.5">
+            {hospital.emergencyPhones.map((p, i) => (
+              <a key={p} href={telHref(p)} className="flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-alert transition hover:scale-[1.02]">
+                <span className="font-display text-2xl font-semibold">{p}</span>
+                <span className="flex items-center gap-2 text-sm font-semibold">
+                  {i === 0 && <span className="hidden sm:inline">{ui.callNow[lang]}</span>}
+                  <Phone className="size-5" />
+                </span>
+              </a>
+            ))}
+          </div>
+          <Link href={`/${lang}/first-aid`} className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-white/90 hover:text-white">
+            {hi ? "पहुँचने तक क्या करें? प्राथमिक उपचार" : "What to do until you reach us? First aid"} <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto max-w-7xl px-5 py-24">
+        <SectionHead center eyebrow={s.faqEyebrow[lang]} title={s.faqTitle[lang]} />
+        <div className="mt-12 grid items-start gap-4 md:grid-cols-2">
+          {faqs.map((f) => (
+            <details key={f.q.en} className="reveal group rounded-[1.5rem] bg-white p-6 ring-1 ring-ink/[0.07] open:ring-brand-600/25">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold text-brand-950">
+                {f.q[lang]}
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-600 transition group-open:rotate-45 group-open:bg-accent-500 group-open:text-white">
+                  <Plus className="size-4" />
+                </span>
+              </summary>
+              <p className="mt-4 leading-relaxed text-ink-soft">{f.a[lang]}</p>
+            </details>
+          ))}
         </div>
       </section>
     </>

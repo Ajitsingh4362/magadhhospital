@@ -14,8 +14,8 @@
   --color-accent-600: #c75c0e;
   --color-accent-500: #e8701a;
   --color-accent-100: #fde9d3;
-  --color-sand: #f8f6f1;
-  --color-sand-dark: #ece7dd;
+  --color-sand: #f3f6fb;
+  --color-sand-dark: #e6ecf5;
   --color-alert: #d92d3a;
 
   --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
@@ -194,3 +194,18 @@ body { overflow-x: clip; }
   animation: seal-turn 120s linear infinite;
 }
 @keyframes seal-turn { to { transform: rotate(360deg); } }
+
+/* Fine grid used behind framed panels; fades out towards the edges */
+.grid-lines {
+  background-image:
+    linear-gradient(rgba(15, 37, 87, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 37, 87, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 30% 20%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 30% 20%, #000 10%, transparent 70%);
+}
+.grid-lines-light {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+}
