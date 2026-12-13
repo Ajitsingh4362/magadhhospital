@@ -9,6 +9,7 @@ import {
 import { ui } from "@/content/ui";
 import { ServiceIcon } from "@/components/icons";
 import { QuickBook } from "@/components/quick-book";
+import { RotatingWords } from "@/components/rotating-words";
 import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
@@ -120,7 +121,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <h1 className="mt-5 font-display text-[2.6rem] font-semibold leading-[1.05] sm:mt-6 sm:text-7xl sm:leading-[1.02] lg:text-[5.2rem]">
                 {ui.hero.title1[lang]}
                 <br />
-                <span className="text-accent-500">{ui.hero.rotating[lang][2]}</span>
+                <RotatingWords words={ui.hero.rotating[lang]} className="text-accent-500" />
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-50/80 sm:mt-6 sm:text-lg">{ui.hero.sub[lang]}</p>
               <div className="mt-7 grid gap-3 sm:mt-8 sm:flex sm:flex-wrap">
