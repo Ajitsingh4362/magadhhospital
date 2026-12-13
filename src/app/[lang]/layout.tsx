@@ -5,7 +5,7 @@ import "../globals.css";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { FloatingActions } from "@/components/floating-actions";
-import { Cursor, RevealObserver, ScrollProgress } from "@/components/motion";
+import { RevealObserver, ScrollProgress } from "@/components/motion";
 import { hospital, locales, mapLink, visibleDoctors } from "@/content/site";
 import { isLocale, siteUrl } from "@/lib/seo";
 
@@ -69,7 +69,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </div>
         </div>
         <ScrollProgress />
-        <Cursor />
         <RevealObserver />
         <Header lang={lang} />
         <main>{children}</main>
