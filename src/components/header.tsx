@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, Phone, X } from "lucide-react";
 import { hospital, telHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
@@ -16,13 +16,35 @@ export function Header({ lang }: { lang: Locale }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Header slides away while scrolling down the page and comes back as soon as the reader scrolls up
+  const [tucked, setTucked] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (y < 160 || y < last - 6) setTucked(false);
+      else if (y > last + 6) setTucked(true);
+      if (Math.abs(y - last) > 6) last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // A white pill slides under the link being pointed at, and rests under the current page
+  const nav = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const pillTo = useCallback((el: HTMLElement | null | undefined) => {
+    setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+  }, []);
+  const pillHome = useCallback(() => pillTo(nav.current?.querySelector<HTMLElement>('[aria-current="page"]')), [pillTo]);
+  useEffect(() => {
+    pillHome();
+    // Fonts can change link widths after the first paint
+    document.fonts?.ready.then(pillHome);
+  }, [pathname, pillHome]);
 
   const other: Locale = lang === "hi" ? "en" : "hi";
   const switchHref = pathname.replace(/^\/(hi|en)/, `/${other}`) || `/${other}`;
@@ -30,7 +52,7 @@ export function Header({ lang }: { lang: Locale }) {
     href === "" ? pathname === `/${lang}` : pathname.startsWith(`/${lang}${href}`);
 
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+    <header className={`sticky top-0 z-40 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] sm:px-4 ${tucked && !open ? "-translate-y-[130%]" : ""}`}>
       <div
         className={`mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full bg-white/85 py-2 pl-3 pr-2 ring-1 ring-ink/[0.06] backdrop-blur-xl transition-shadow duration-300 sm:pl-4 ${
           scrolled ? "shadow-[0_18px_40px_-18px_rgba(15,37,87,0.35)]" : ""
@@ -46,13 +68,20 @@ export function Header({ lang }: { lang: Locale }) {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 rounded-full bg-sand p-1 xl:flex">
+        <nav ref={nav} onMouseLeave={pillHome} className="relative hidden items-center gap-0.5 rounded-full bg-sand p-1 xl:flex">
+          <span
+            aria-hidden
+            className={`absolute inset-y-1 rounded-full bg-white shadow-sm transition-all duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${pill ? "opacity-100" : "opacity-0"}`}
+            style={pill ?? undefined}
+          />
           {links.map((href, i) => (
             <Link
               key={href}
               href={`/${lang}${href}`}
-              className={`rounded-full px-4 py-2 text-[14px] transition ${
-                isActive(href) ? "bg-white font-semibold text-brand-900 shadow-sm" : "text-ink-soft hover:text-brand-900"
+              aria-current={isActive(href) ? "page" : undefined}
+              onMouseEnter={(e) => pillTo(e.currentTarget)}
+              className={`relative rounded-full px-4 py-2 text-[14px] transition-colors ${
+                isActive(href) ? "font-semibold text-brand-900" : "text-ink-soft hover:text-brand-900"
               }`}
             >
               {ui.nav[keys[i]][lang]}

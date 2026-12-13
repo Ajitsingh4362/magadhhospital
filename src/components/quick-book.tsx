@@ -44,7 +44,7 @@ export function QuickBook({ lang }: { lang: Locale }) {
     "w-full rounded-xl bg-white/95 px-4 py-3 text-[15px] text-ink outline-none ring-1 ring-ink/10 transition placeholder:text-ink-soft/60 focus:ring-2 focus:ring-accent-500";
 
   return (
-    <form onSubmit={onSubmit} className="rounded-[1.75rem] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-xl sm:p-6">
+    <form onSubmit={onSubmit} className="beam rounded-[1.75rem] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-xl sm:p-6">
       <p className="flex items-center gap-2 font-semibold text-white">
         <CalendarCheck className="size-5 text-accent-500" /> {hi ? "जल्दी अपॉइंटमेंट" : "Quick appointment"}
       </p>

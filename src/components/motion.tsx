@@ -165,3 +165,55 @@ export function ScrollProgress() {
     </div>
   );
 }
+
+/**
+ * Ring that trails the mouse pointer and swells over anything clickable (mouse devices only;
+ * the normal cursor stays). It hides over text fields so it never covers what is being typed.
+ */
+export function Cursor() {
+  const ring = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ring.current;
+    if (!el) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let x = -100, y = -100, tx = -100, ty = -100, raf = 0;
+    const step = () => {
+      x += (tx - x) * 0.2;
+      y += (ty - y) * 0.2;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(step) : 0;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!el.classList.contains("on")) {
+        x = tx;
+        y = ty;
+        el.classList.add("on");
+      }
+      const t = e.target as Element | null;
+      el.classList.toggle("text", !!t?.closest?.("input:not([type=checkbox]):not([type=radio]), textarea, select, iframe"));
+      el.classList.toggle("link", !!t?.closest?.("a, button, summary, label, [role=button]"));
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    const onLeave = () => el.classList.remove("on");
+    const onDown = () => el.classList.add("down");
+    const onUp = () => el.classList.remove("down");
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("pointerup", onUp, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerup", onUp);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
+  return <div ref={ring} className="cursor-ring" aria-hidden />;
+}

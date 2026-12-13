@@ -16,7 +16,7 @@ export async function Footer({ lang }: { lang: Locale }) {
     <footer className="px-3 pb-24 pt-10 sm:px-4 md:pb-3">
       <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.06] sm:rounded-[2.5rem]">
         {/* Booking strip */}
-        <div className="relative overflow-hidden bg-brand-900 px-6 py-10 text-white sm:px-12">
+        <div className="grain relative overflow-hidden bg-brand-900 px-6 py-10 text-white sm:px-12">
           <div className="grid-lines grid-lines-light absolute inset-0" aria-hidden />
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
@@ -98,6 +98,13 @@ export async function Footer({ lang }: { lang: Locale }) {
               </li>
             </ul>
           </div>
+        </div>
+
+        {/* Oversized wordmark, cut off by the bottom bar */}
+        <div aria-hidden className="pointer-events-none select-none overflow-hidden px-6 sm:px-12">
+          <p className="translate-y-[14%] bg-gradient-to-b from-brand-100 via-brand-50 to-white bg-clip-text text-center font-display text-[24vw] font-bold leading-[0.85] text-transparent lg:text-[14rem]">
+            {hi ? "मगध" : "MAGADH"}
+          </p>
         </div>
 
         <div className="flex flex-col gap-2 border-t border-ink/[0.06] px-6 py-5 text-xs text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-12">

@@ -309,3 +309,68 @@ details[open] > :not(summary) { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2
 .spotlight.glow-white::before {
   background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.28), transparent 60%);
 }
+
+/* ---------- Premium details ---------- */
+::selection { background: var(--color-accent-500); color: #fff; }
+html { scrollbar-color: #b9c6de transparent; }
+:focus-visible { outline: 2px solid var(--color-accent-500); outline-offset: 3px; }
+
+/* Headings rise word by word out of a mask (inside .reveal: when scrolled into view; .split-now: on load) */
+.split .word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.22em 0.05em; margin: -0.22em -0.05em; }
+.split .word > span { display: inline-block; }
+@media (scripting: enabled) {
+  .reveal .split .word > span, .reveal.split .word > span {
+    transform: translateY(110%);
+    transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--w, 0) * 60ms + 120ms);
+  }
+  .reveal.in .split .word > span, .reveal.in.split .word > span { transform: none; }
+}
+.split-now .word > span { animation: word-up 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--w, 0) * 60ms + 120ms); }
+html:not(.no-intro) .split-now .word > span { animation-delay: calc(var(--w, 0) * 60ms + 900ms); }
+@keyframes word-up { from { transform: translateY(110%); } }
+
+/* Film grain over dark panels: a faint tactile texture */
+.grain::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.09; mix-blend-mode: overlay;
+}
+
+/* A short band of saffron light travelling round a card's edge */
+@property --beam-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.beam { position: relative; }
+.beam::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--beam-angle), transparent 0 64%, rgba(232, 112, 26, 0.9) 80%, #ffd9b5 87%, transparent 93%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam-spin 6s linear infinite;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+
+/* Big sliding band of department names */
+.band { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.band-track { animation: band 60s linear infinite; }
+.band:hover .band-track { animation-play-state: paused; }
+@keyframes band { to { transform: translateX(-50%); } }
+.text-outline { color: transparent; -webkit-text-stroke: 1.5px var(--color-brand-700); }
+
+/* Photo opens like a curtain when scrolled into view */
+@media (scripting: enabled) {
+  .reveal .wipe { clip-path: inset(100% 0 0 0); transition: clip-path 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.2s; }
+  .reveal .wipe img { scale: 1.25; transition: scale 2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s; }
+  .reveal.in .wipe { clip-path: inset(0 0 0 0); }
+  .reveal.in .wipe img { scale: 1; }
+}
+
+/* Ring that trails the mouse pointer (mouse devices only; see Cursor in motion.tsx) */
+.cursor-ring {
+  position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none;
+  width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 9999px;
+  border: 1.5px solid #fff; mix-blend-mode: difference; opacity: 0;
+  transition: opacity 0.3s, scale 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.35s;
+}
+.cursor-ring.on { opacity: 0.85; }
+.cursor-ring.link { scale: 1.6; background-color: rgba(255, 255, 255, 0.12); }
+.cursor-ring.text { opacity: 0; }
+.cursor-ring.down { scale: 0.8; }

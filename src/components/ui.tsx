@@ -1,9 +1,26 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import type { Doctor, Locale, Service } from "@/content/site";
 import { ServiceIcon } from "./icons";
 import { ui } from "@/content/ui";
+
+/**
+ * Splits a heading into words that rise one after another out of a mask. Put it inside an
+ * element with `split` (animates when a `.reveal` ancestor scrolls into view) or `split-now` (on load).
+ */
+export function SplitWords({ text }: { text: string }) {
+  const words = text.split(" ");
+  return words.map((w, i) => (
+    <Fragment key={i}>
+      <span className="word">
+        <span style={{ "--w": i } as React.CSSProperties}>{w}</span>
+      </span>
+      {i < words.length - 1 ? " " : null}
+    </Fragment>
+  ));
+}
 
 /** Small pill label above a heading. */
 export function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
@@ -25,8 +42,8 @@ export function SectionHead({
   return (
     <div className={`reveal max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       <Eyebrow light={light}>{eyebrow}</Eyebrow>
-      <h2 className={`mt-5 font-display text-[2rem] font-semibold leading-[1.15] sm:text-[3.2rem] sm:leading-[1.1] ${light ? "text-white" : "text-brand-950"}`}>
-        {title}
+      <h2 className={`split mt-5 font-display text-[2rem] font-semibold leading-[1.15] sm:text-[3.2rem] sm:leading-[1.1] ${light ? "text-white" : "text-brand-950"}`}>
+        <SplitWords text={title} />
       </h2>
       {children}
     </div>
@@ -53,7 +70,7 @@ export function PageHero({ eyebrow, title, lead, lang }: { eyebrow: string; titl
             </p>
           )}
           {!lang && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-4 max-w-3xl animate-rise font-display text-[2.4rem] font-semibold leading-[1.1] sm:leading-[1.05] text-brand-950 sm:text-6xl">{title}</h1>
+          <h1 className="split-now mt-4 max-w-3xl font-display text-[2.4rem] font-semibold leading-[1.1] sm:leading-[1.05] text-brand-950 sm:text-6xl"><SplitWords text={title} /></h1>
           <p className="mt-5 max-w-2xl text-base text-ink-soft sm:mt-6 sm:text-lg">{lead}</p>
         </div>
       </div>

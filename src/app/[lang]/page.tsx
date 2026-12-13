@@ -10,7 +10,7 @@ import { ui } from "@/content/ui";
 import { ServiceIcon } from "@/components/icons";
 import { QuickBook } from "@/components/quick-book";
 import { RotatingWords } from "@/components/rotating-words";
-import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead } from "@/components/ui";
+import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead, SplitWords } from "@/components/ui";
 import { isLocale, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -113,7 +113,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           Moves: the photo zooms slowly, drifts against the pointer and lags on scroll; a warm glow
           follows the pointer; a heartbeat pulse runs along the stats line; parts arrive one by one. */}
       <section className="anim-zone px-3 pt-3 sm:px-4">
-        <div className="pointer-zone relative isolate overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
+        <div className="pointer-zone grain relative isolate overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
           <div className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden lg:w-[64%] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
             <div data-parallax="0.06" className="absolute inset-0">
               <div className="depth absolute -inset-6" style={{ "--depth": -16 } as React.CSSProperties}>
@@ -262,15 +262,33 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </Link>
       </section>
 
+      {/* BAND: department names sliding past in large type, solid and outlined in turn */}
+      <section aria-hidden className="band anim-zone -mt-4 overflow-hidden pb-14 sm:-mt-8 sm:pb-20">
+        <div className="band-track flex w-max">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0 items-center">
+              {services.filter((x) => x.slug !== "emergency").map((x, i) => (
+                <span key={x.slug} className="flex items-center">
+                  <span className={`whitespace-nowrap px-6 font-display text-5xl font-semibold sm:px-10 sm:text-7xl ${i % 2 ? "text-outline" : "text-brand-950"}`}>
+                    {x.title[lang]}
+                  </span>
+                  <Sparkles className="size-7 shrink-0 text-accent-500 sm:size-10" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* COMPARISON: open surgery vs laser / laparoscopic */}
       <section className="px-3 sm:px-4">
         <div className="relative overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.06] sm:rounded-[2.5rem]">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:gap-12 sm:px-10 sm:py-20 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="reveal px-1 sm:px-0">
               <Eyebrow>{s.surgeryEyebrow[lang]}</Eyebrow>
-              <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-[3.2rem] sm:leading-[1.1]">{s.surgeryTitle[lang]}</h2>
+              <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-[3.2rem] sm:leading-[1.1] split"><SplitWords text={s.surgeryTitle[lang]} /></h2>
               <p className="mt-5 text-base leading-relaxed text-ink-soft sm:text-lg">{s.surgeryText[lang]}</p>
-              <div className="relative mt-7 aspect-[16/10] overflow-hidden rounded-[1.5rem] sm:mt-8 sm:rounded-[1.75rem]">
+              <div className="wipe relative mt-7 aspect-[16/10] overflow-hidden rounded-[1.5rem] sm:mt-8 sm:rounded-[1.75rem]">
                 <Image src="/images/laparoscopic-surgery.webp" alt={hi ? "दूरबीन विधि से ऑपरेशन" : "Laparoscopic surgery"} fill sizes="(min-width: 1024px) 480px, 100vw" className="object-cover object-[50%_30%]" />
                 <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-brand-950 shadow-lg sm:bottom-4 sm:left-4 sm:px-4 sm:py-2 sm:text-sm">F.M.A.S. · {hi ? "मिनिमल एक्सेस सर्जरी" : "Minimal access surgery"}</span>
               </div>
@@ -329,7 +347,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
           <div className="reveal">
             <Eyebrow>{s.doctorsEyebrow[lang]}</Eyebrow>
-            <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-[3.2rem] sm:leading-[1.1]">{lead.name[lang]}</h2>
+            <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-[3.2rem] sm:leading-[1.1] split"><SplitWords text={lead.name[lang]} /></h2>
             <p className="mt-3 text-lg font-medium text-accent-600">{lead.role[lang]}</p>
             <div className="mt-5"><DegreeBadges degrees={lead.degrees} /></div>
             <p className="mt-6 text-base leading-relaxed text-ink-soft sm:text-lg">{lead.bio[lang]}</p>
@@ -355,7 +373,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="reveal relative grid overflow-hidden rounded-[2rem] bg-gradient-to-br from-accent-100 via-[#fff4e8] to-white ring-1 ring-accent-500/15 sm:rounded-[2.5rem] lg:grid-cols-[1.2fr_0.8fr]">
           <div className="p-6 sm:p-12">
             <Eyebrow>{s.womenEyebrow[lang]}</Eyebrow>
-            <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-5xl sm:leading-[1.1]">{s.womenTitle[lang]}</h2>
+            <h2 className="mt-5 font-display text-[2rem] font-semibold leading-[1.15] text-brand-950 sm:text-5xl sm:leading-[1.1] split"><SplitWords text={s.womenTitle[lang]} /></h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">{s.womenText[lang]}</p>
             <ul className="mt-7 grid gap-2.5 sm:mt-8 sm:grid-cols-2 sm:gap-3">
               {by("gynaecology").treats.map((p) => (
@@ -414,7 +432,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* WHY US */}
       <section className="px-3 sm:px-4">
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
+        <div className="grain relative overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
           <div className="grid-lines grid-lines-light absolute inset-0" aria-hidden />
           <Image src="/images/logo.svg" alt="" width={420} height={462} className="float-slower absolute -bottom-24 -left-16 h-[30rem] w-auto opacity-[0.06]" aria-hidden />
           <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:gap-12 sm:px-10 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]">
