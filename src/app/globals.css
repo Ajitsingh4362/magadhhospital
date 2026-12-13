@@ -65,8 +65,12 @@ body { overflow-x: clip; }
   .reveal {
     opacity: 0;
     transform: translateY(28px);
-    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: var(--d, 0ms);
+    /* Fade-up waits for --d; hover effects (lift, shadow, colours) stay instant to respond */
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+      translate 0.35s ease, scale 0.35s ease, box-shadow 0.35s ease,
+      background-color 0.25s ease, color 0.25s ease;
   }
   .reveal.in { opacity: 1; transform: none; }
 }
@@ -213,3 +217,95 @@ body { overflow-x: clip; }
 /* Horizontally scrolling rows (concern chips on phones) without a visible scrollbar */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Reactive motion (pointer + scroll); see motion.tsx ---------- */
+/* Layers inside a .pointer-zone drift with the pointer; --depth sets how far (px at the zone's edge) */
+.depth {
+  translate: calc(var(--mx, 0) * var(--depth, 12) * 1px) calc(var(--my, 0) * var(--depth, 12) * 1px);
+  transition: translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Warm light that follows the pointer across a .pointer-zone */
+.pointer-glow {
+  opacity: 0;
+  transition: opacity 0.6s;
+  background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgba(232, 112, 26, 0.2), transparent 62%);
+}
+.pointer-zone.pointer-on .pointer-glow { opacity: 1; }
+
+/* Buttons that lean towards the pointer */
+.magnetic {
+  translate: var(--tx, 0) var(--ty, 0);
+  transition-property: translate, color, background-color, box-shadow, filter, scale;
+  transition-duration: 0.35s;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* A band of light sweeping across a button every few seconds */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  translate: -130% 0;
+  animation: shine 5s ease-in-out infinite;
+}
+.shine-delay::after { animation-delay: 2.5s; }
+@keyframes shine { 0%, 62% { translate: -130% 0; } 100% { translate: 130% 0; } }
+
+/* Slow zoom on a photo */
+.kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+@keyframes kenburns { to { transform: scale(1.1) translate(-2%, -1.5%); } }
+
+/* Phone icon that rings now and then */
+.ring-shake { animation: ring-shake 3.2s ease-in-out infinite; transform-origin: 50% 60%; }
+@keyframes ring-shake {
+  0%, 68%, 100% { rotate: 0deg; }
+  72% { rotate: -16deg; } 76% { rotate: 14deg; } 80% { rotate: -12deg; } 84% { rotate: 9deg; } 88% { rotate: -5deg; } 92% { rotate: 2deg; }
+}
+
+/* Heartbeat line in the hero: a bright pulse runs along a faint trace */
+.heartbeat-pulse {
+  stroke-dasharray: 0.16 1;
+  animation: heartbeat 4.2s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(232, 112, 26, 0.9));
+}
+@keyframes heartbeat { from { stroke-dashoffset: 1.16; } to { stroke-dashoffset: 0; } }
+
+/* Slow spin, for decorative rings */
+.spin-slow { animation: spin-slow 40s linear infinite; }
+@keyframes spin-slow { to { rotate: 360deg; } }
+
+/* Hero parts arrive one after another; on the first visit they wait for the intro screen to lift */
+.stagger { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+html:not(.no-intro) .stagger { animation-delay: calc(var(--d, 0ms) + 850ms); }
+
+/* Dashed connector lines draw themselves when scrolled into view */
+@media (scripting: enabled) {
+  .reveal.draw-x { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.2s; }
+  .reveal.draw-y { opacity: 1; transform: scaleY(0); transform-origin: top; transition: transform 1.8s cubic-bezier(0.6, 0, 0.2, 1) 0.2s; }
+  .reveal.draw-x.in, .reveal.draw-y.in { transform: none; }
+}
+
+/* Warm spotlight for cards on dark panels */
+.spotlight.glow-warm::before {
+  background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(232, 112, 26, 0.22), transparent 60%);
+}
+
+/* FAQ answers slide in when opened */
+details[open] > :not(summary) { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+.kenburns { will-change: transform; }
+
+/* Saffron text with a light glint passing over it now and then */
+.shimmer-text {
+  color: var(--color-accent-500);
+  background: linear-gradient(100deg, var(--color-accent-500) 40%, #ffe0c2 50%, var(--color-accent-500) 60%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 5s ease-in-out infinite;
+}
+@keyframes shimmer { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+.spotlight.glow-white::before {
+  background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.28), transparent 60%);
+}

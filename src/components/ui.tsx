@@ -37,9 +37,13 @@ export function SectionHead({
 export function PageHero({ eyebrow, title, lead, lang }: { eyebrow: string; title: string; lead: string; lang?: Locale }) {
   return (
     <section className="px-3 pt-3 sm:px-4">
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-100/60 ring-1 ring-brand-600/10 sm:rounded-[2.5rem]">
+      <div className="pointer-zone relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-100/60 ring-1 ring-brand-600/10 sm:rounded-[2.5rem]">
         <div className="grid-lines absolute inset-0" aria-hidden />
-        <Image src="/images/logo.svg" alt="" width={360} height={396} className="absolute -right-16 -top-10 h-72 w-auto rotate-12 opacity-[0.07] sm:h-[26rem]" aria-hidden />
+        <div className="pointer-glow absolute inset-0" aria-hidden />
+        <div className="aurora-a absolute -left-20 top-0 size-72 rounded-full bg-accent-500/10 blur-3xl" aria-hidden />
+        <div className="depth absolute -right-16 -top-10" style={{ "--depth": -22 } as React.CSSProperties} aria-hidden>
+          <Image src="/images/logo.svg" alt="" width={360} height={396} className="float-slower h-72 w-auto rotate-12 opacity-[0.07] sm:h-[26rem]" />
+        </div>
         <div className="relative mx-auto max-w-7xl px-5 pb-12 pt-10 sm:pb-20 sm:pt-16">
           {lang && (
             <p className="mb-6 flex items-center gap-1.5 text-sm text-ink-soft">
@@ -61,10 +65,10 @@ export function ServiceCard({ s, lang }: { s: Service; lang: Locale }) {
   return (
     <Link
       href={`/${lang}/services/${s.slug}`}
-      className="group relative flex w-full flex-col rounded-[1.75rem] bg-white p-6 ring-1 ring-ink/[0.07] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(15,37,87,0.35)] hover:ring-brand-600/25"
+      className="spotlight group relative flex w-full flex-col rounded-[1.75rem] bg-white p-6 ring-1 ring-ink/[0.07] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(15,37,87,0.35)] hover:ring-brand-600/25"
     >
       <div className="flex items-start justify-between">
-        <span className="flex size-12 items-center justify-center rounded-full bg-accent-100 text-accent-600 transition group-hover:bg-accent-500 group-hover:text-white">
+        <span className="flex size-12 items-center justify-center rounded-full bg-accent-100 text-accent-600 transition duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-accent-500 group-hover:text-white">
           <ServiceIcon name={s.icon} className="size-6" />
         </span>
         <span className="flex size-10 items-center justify-center rounded-full ring-1 ring-ink/10 transition group-hover:bg-brand-800 group-hover:text-white group-hover:ring-brand-800">

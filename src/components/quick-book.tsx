@@ -63,8 +63,8 @@ export function QuickBook({ lang }: { lang: Locale }) {
       </div>
       {error && <p className="mt-2 text-sm font-medium text-[#ffb4a8]">{error}</p>}
       {sent && <p className="mt-2 text-sm font-medium text-emerald-300">{f.sent[lang]}</p>}
-      <button className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-6 py-3.5 font-semibold text-white transition hover:bg-accent-600">
-        <Send className="size-4" /> {f.submit[lang]}
+      <button className="shine shine-delay group mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-500 px-6 py-3.5 font-semibold text-white transition hover:bg-accent-600">
+        <Send className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1" /> {f.submit[lang]}
       </button>
     </form>
   );

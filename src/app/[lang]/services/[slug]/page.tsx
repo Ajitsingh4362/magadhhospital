@@ -29,16 +29,20 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   return (
     <>
       <section className="px-3 pt-3 sm:px-4">
-        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-100/60 ring-1 ring-brand-600/10 sm:rounded-[2.5rem]">
+        <div className="pointer-zone relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-100/60 ring-1 ring-brand-600/10 sm:rounded-[2.5rem]">
           <div className="grid-lines absolute inset-0" aria-hidden />
-          <ServiceIcon name={s.icon} className="absolute -right-10 -top-6 size-80 text-brand-600/[0.06]" aria-hidden />
+          <div className="pointer-glow absolute inset-0" aria-hidden />
+          <div className="depth absolute -right-10 -top-6" style={{ "--depth": -24 } as React.CSSProperties} aria-hidden>
+            <ServiceIcon name={s.icon} className="float-slow size-80 text-brand-600/[0.06]" />
+          </div>
           <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-12">
             <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft ring-1 ring-ink/10 hover:text-brand-800">
               <ArrowLeft className="size-4" /> {ui.pages.servicesTitle[lang]}
             </Link>
             <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
-              <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent-500 text-white shadow-lg shadow-accent-500/30">
-                <ServiceIcon name={s.icon} className="size-10" />
+              <span className="relative flex size-20 shrink-0 items-center justify-center rounded-full bg-accent-500 text-white shadow-lg shadow-accent-500/30">
+                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-accent-500/40" aria-hidden />
+                <ServiceIcon name={s.icon} className="relative size-10" />
               </span>
               <div>
                 <h1 className="animate-rise font-display text-5xl font-semibold leading-tight text-brand-950 sm:text-6xl">{s.title[lang]}</h1>
