@@ -60,7 +60,7 @@ export async function Footer({ lang }: { lang: Locale }) {
           <div>
             <h3 className="text-sm font-semibold text-brand-950">{ui.footer.quick[lang]}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
-              {(["about", "doctors", "facilities", "contact"] as const).map((k) => (
+              {(["about", "doctors", "facilities", "gallery", "contact"] as const).map((k) => (
                 <li key={k}>
                   <Link href={`/${lang}/${k}`} className="hover:text-brand-800">{ui.nav[k][lang]}</Link>
                 </li>

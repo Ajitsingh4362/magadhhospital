@@ -85,6 +85,8 @@ export const services: Service[] = [
       { en: "Piles (haemorrhoids)", hi: "बवासीर (पाइल्स)" },
       { en: "Fistula", hi: "भगंदर (फिस्टुला)" },
       { en: "Fissure", hi: "फिशर" },
+      { en: "Pilonidal sinus", hi: "पाइलोनाइडल साइनस" },
+      { en: "Varicose veins", hi: "वैरिकोज़ वेन्स" },
     ],
     points: [
       { en: "Minimal blood loss", hi: "बहुत कम खून बहना" },
@@ -291,16 +293,16 @@ export const doctors: Doctor[] = [
   {
     slug: "dr-rajeev-kumar-ranjan",
     name: { en: "Dr. Rajeev Kumar Ranjan", hi: "डॉ. राजीव कुमार रंजन" },
-    role: { en: "Laser & Laparoscopic Surgeon", hi: "लेज़र एवं लेप्रोस्कोपिक सर्जन" },
-    degrees: "M.B.B.S. · M.S. · F.M.A.S. · F.I.S.C.P.",
+    role: { en: "General, Laser & Laparoscopic Surgeon", hi: "जनरल, लेज़र एवं लेप्रोस्कोपिक सर्जन" },
+    degrees: "M.B.B.S. · M.S. · F.M.A.S. (AIIMS Patna) · F.I.S.C.P.",
     short: "MBBS · MS · FMAS",
     speciality: {
       en: "General, Laser & Laparoscopic Surgery",
       hi: "जनरल, लेज़र एवं दूरबीन (लेप्रोस्कोपिक) सर्जरी",
     },
     bio: {
-      en: "Dr. Rajeev Kumar Ranjan is a surgeon (M.S.) with fellowships in minimal access surgery (F.M.A.S.) and F.I.S.C.P. He performs laser surgery for piles, fistula and fissure, and laparoscopic surgery for hernia, gallbladder, appendix and uterus, so that patients have less pain and recover faster.",
-      hi: "डॉ. राजीव कुमार रंजन सर्जन (एम.एस.) हैं और उन्होंने मिनिमल एक्सेस सर्जरी (एफ.एम.ए.एस.) और एफ.आई.एस.सी.पी. फ़ेलोशिप की है। वे बवासीर, भगंदर और फिशर की लेज़र सर्जरी, और हर्निया, पित्त की थैली, अपेंडिक्स व बच्चेदानी का दूरबीन से ऑपरेशन करते हैं, ताकि मरीज़ को कम दर्द हो और रिकवरी जल्दी हो।",
+      en: "Dr. Rajeev Kumar Ranjan is a general and laparoscopic surgeon (M.B.B.S., M.S.) with a fellowship in minimal access surgery (F.M.A.S.) from AIIMS Patna, and F.I.S.C.P. He has worked as a Junior Resident at AIIMS Bhopal and as a Senior Resident at ESIC, Bihta. He performs laser surgery for piles, fistula, fissure, pilonidal sinus and varicose veins, and laparoscopic surgery for hernia, gallbladder, appendix and uterus, so that patients have less pain and recover faster.",
+      hi: "डॉ. राजीव कुमार रंजन जनरल एवं लेप्रोस्कोपिक सर्जन (एम.बी.बी.एस., एम.एस.) हैं। उन्होंने एम्स पटना से मिनिमल एक्सेस सर्जरी में फ़ेलोशिप (एफ़.एम.ए.एस.) और एफ़.आई.एस.सी.पी. की है, और वे एम्स भोपाल में जूनियर रेज़िडेंट तथा ईएसआईसी बिहटा में सीनियर रेज़िडेंट रह चुके हैं। वे बवासीर, भगंदर, फिशर, पाइलोनाइडल साइनस और वैरिकोज़ वेन्स की लेज़र सर्जरी, और हर्निया, पित्त की थैली, अपेंडिक्स व बच्चेदानी का दूरबीन से ऑपरेशन करते हैं, ताकि मरीज़ को कम दर्द हो और रिकवरी जल्दी हो।",
     },
     photo: "/images/dr-rajeev-kumar-ranjan.webp",
     initials: "RR",
@@ -308,13 +310,13 @@ export const doctors: Doctor[] = [
   {
     slug: "dr-vandana-kumari",
     name: { en: "Dr. Vandana Kumari", hi: "डॉ. वंदना कुमारी" },
-    role: { en: "Medical Officer", hi: "चिकित्सा अधिकारी" },
+    role: { en: "General Physician & Surgeon", hi: "जनरल फ़िज़िशियन एवं सर्जन" },
     degrees: "M.B.B.S. (PMCH, Dhanbad)",
     short: "MBBS (PMCH)",
-    speciality: { en: "OPD & Women's Care", hi: "ओपीडी एवं महिला स्वास्थ्य" },
+    speciality: { en: "Gynaecology (women's diseases)", hi: "स्त्री रोग विशेषज्ञ" },
     bio: {
-      en: "Dr. Vandana Kumari completed her M.B.B.S. at PMCH, Dhanbad. She sees patients in the OPD and looks after women's health and patient care in the hospital.",
-      hi: "डॉ. वंदना कुमारी ने पीएमसीएच, धनबाद से एम.बी.बी.एस. किया है। वे ओपीडी में मरीज़ों को देखती हैं और अस्पताल में महिला स्वास्थ्य व मरीज़ों की देखभाल संभालती हैं।",
+      en: "Dr. Vandana Kumari completed her M.B.B.S. at PMCH, Dhanbad. She is a general physician and surgeon, and looks after gynaecology at the hospital: women's diseases, pregnancy and delivery.",
+      hi: "डॉ. वंदना कुमारी ने पीएमसीएच, धनबाद से एम.बी.बी.एस. किया है। वे जनरल फ़िज़िशियन एवं सर्जन हैं और अस्पताल में स्त्री रोग देखती हैं: महिलाओं की बीमारियाँ, गर्भावस्था और डिलीवरी।",
     },
     photo: "/images/dr-vandana-kumari.webp",
     initials: "VK",
@@ -334,8 +336,8 @@ export const whyUs: { title: L; text: L }[] = [
   {
     title: { en: "A specialist surgeon", hi: "विशेषज्ञ सर्जन" },
     text: {
-      en: "Operations are done by an M.S. surgeon with a fellowship in minimal access surgery (F.M.A.S.).",
-      hi: "ऑपरेशन एम.एस. सर्जन करते हैं, जिन्होंने मिनिमल एक्सेस सर्जरी (एफ.एम.ए.एस.) में फ़ेलोशिप की है।",
+      en: "Operations are done by an M.S. surgeon with a fellowship in minimal access surgery (F.M.A.S.) from AIIMS Patna.",
+      hi: "ऑपरेशन एम.एस. सर्जन करते हैं, जिन्होंने एम्स पटना से मिनिमल एक्सेस सर्जरी (एफ़.एम.ए.एस.) में फ़ेलोशिप की है।",
     },
   },
   {
@@ -399,8 +401,19 @@ export const faqs: { q: L; a: L }[] = [
   },
 ];
 
-/** Photos of the hospital itself. Add real photos here (files go in public/images); the gallery shows once this has items. */
-export const gallery: { src: string; alt: L; wide?: boolean }[] = [];
+/**
+ * Real photos of the hospital (patients' faces are blurred), shown on the Gallery page.
+ * Files live in public/images/gallery; w and h are the image size in pixels.
+ */
+export type GalleryPhoto = { src: string; alt: L; w: number; h: number };
+export const gallery: GalleryPhoto[] = [
+  { src: "/images/gallery/hospital-board.webp", w: 1524, h: 762, alt: { en: "Magadh Hospital signboard", hi: "मगध हॉस्पिटल का बोर्ड" } },
+  { src: "/images/gallery/corridor.webp", w: 1600, h: 900, alt: { en: "Corridor and general ward", hi: "गलियारा और जनरल वार्ड" } },
+  { src: "/images/gallery/examination-room.webp", w: 1600, h: 900, alt: { en: "Examination room", hi: "जाँच कक्ष" } },
+  { src: "/images/gallery/laser-poster.webp", w: 900, h: 1600, alt: { en: "Laser treatment: piles, fistula, fissure and more", hi: "लेज़र से इलाज: बवासीर, भगंदर, फिशर और अधिक" } },
+  { src: "/images/gallery/pharmacy.webp", w: 900, h: 1125, alt: { en: "Pharmacy on the premises", hi: "परिसर में दवा दुकान" } },
+  { src: "/images/gallery/general-ward.webp", w: 812, h: 456, alt: { en: "General ward", hi: "जनरल वार्ड" } },
+];
 
 /** Quick "what's the problem?" chips on the home page, each leading to a service. */
 export const concerns: { label: L; slug: string }[] = [

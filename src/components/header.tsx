@@ -8,8 +8,8 @@ import { Menu, Phone, X } from "lucide-react";
 import { hospital, telHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
 
-const links = ["", "/about", "/services", "/doctors", "/facilities", "/contact"] as const;
-const keys = ["home", "about", "services", "doctors", "facilities", "contact"] as const;
+const links = ["", "/about", "/services", "/doctors", "/facilities", "/gallery", "/contact"] as const;
+const keys = ["home", "about", "services", "doctors", "facilities", "gallery", "contact"] as const;
 
 /** Floating pill header: logo, links, language switch, emergency number and booking. */
 export function Header({ lang }: { lang: Locale }) {

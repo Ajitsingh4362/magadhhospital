@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Baby, BedDouble, Bone, ScanLine, Scissors, Siren, Stethoscope, Zap } from "lucide-react";
+import { ArrowRight, Baby, BedDouble, Bone, ScanLine, Scissors, Siren, Stethoscope, Zap } from "lucide-react";
 import Image from "next/image";
 import { gallery, type L } from "@/content/site";
 import { ui } from "@/content/ui";
 import { PageHero, SectionHead } from "@/components/ui";
-import { Gallery } from "@/components/gallery";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 const facilities: { icon: typeof Siren; title: L; text: L }[] = [
@@ -54,10 +54,23 @@ export default async function Facilities({ params }: PageProps<"/[lang]/faciliti
         ))}
       </section>
 
+      {/* A peek at the real photos, leading to the Gallery page */}
       {gallery.length > 0 && (
         <section className="mx-auto max-w-7xl px-5 pb-24">
-          <SectionHead eyebrow={lang === "hi" ? "गैलरी" : "Gallery"} title={lang === "hi" ? "अस्पताल की झलक" : "A look inside"} />
-          <Gallery items={gallery} lang={lang} />
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <SectionHead eyebrow={ui.nav.gallery[lang]} title={lang === "hi" ? "अस्पताल की झलक" : "A look inside"} />
+            <Link href={`/${lang}/gallery`} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-brand-800 ring-1 ring-ink/10 hover:ring-brand-700">
+              {lang === "hi" ? "पूरी गैलरी देखें" : "See the full gallery"} <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {gallery.filter((g) => g.w > g.h).slice(0, 3).map((g, k) => (
+              <Link key={g.src} href={`/${lang}/gallery`} style={{ "--d": `${k * 90}ms` } as React.CSSProperties} className="reveal group relative aspect-[4/3] overflow-hidden rounded-[1.75rem]">
+                <Image src={g.src} alt={g.alt[lang]} fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-950/85 p-5 pt-14 text-sm font-semibold text-white">{g.alt[lang]}</span>
+              </Link>
+            ))}
+          </div>
         </section>
       )}
     </>

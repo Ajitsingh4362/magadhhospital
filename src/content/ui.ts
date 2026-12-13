@@ -8,6 +8,7 @@ export const ui = {
     services: { en: "Departments", hi: "विभाग" },
     doctors: { en: "Doctors", hi: "डॉक्टर" },
     facilities: { en: "Facilities", hi: "सुविधाएँ" },
+    gallery: { en: "Gallery", hi: "गैलरी" },
     contact: { en: "Contact", hi: "संपर्क" },
   },
   book: { en: "Book Appointment", hi: "अपॉइंटमेंट बुक करें" },
