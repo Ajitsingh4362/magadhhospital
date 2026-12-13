@@ -25,7 +25,7 @@ export function SectionHead({
   return (
     <div className={`reveal max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
       <Eyebrow light={light}>{eyebrow}</Eyebrow>
-      <h2 className={`mt-5 font-display text-4xl font-semibold leading-[1.1] sm:text-[3.2rem] ${light ? "text-white" : "text-brand-950"}`}>
+      <h2 className={`mt-5 font-display text-[2rem] font-semibold leading-[1.15] sm:text-[3.2rem] sm:leading-[1.1] ${light ? "text-white" : "text-brand-950"}`}>
         {title}
       </h2>
       {children}
@@ -39,8 +39,8 @@ export function PageHero({ eyebrow, title, lead, lang }: { eyebrow: string; titl
     <section className="px-3 pt-3 sm:px-4">
       <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-100/60 ring-1 ring-brand-600/10 sm:rounded-[2.5rem]">
         <div className="grid-lines absolute inset-0" aria-hidden />
-        <Image src="/images/logo.svg" alt="" width={360} height={396} className="absolute -right-16 -top-10 h-[26rem] w-auto rotate-12 opacity-[0.07]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-14 sm:pb-20 sm:pt-16">
+        <Image src="/images/logo.svg" alt="" width={360} height={396} className="absolute -right-16 -top-10 h-72 w-auto rotate-12 opacity-[0.07] sm:h-[26rem]" aria-hidden />
+        <div className="relative mx-auto max-w-7xl px-5 pb-12 pt-10 sm:pb-20 sm:pt-16">
           {lang && (
             <p className="mb-6 flex items-center gap-1.5 text-sm text-ink-soft">
               <Link href={`/${lang}`} className="hover:text-brand-800">{ui.nav.home[lang]}</Link>
@@ -49,8 +49,8 @@ export function PageHero({ eyebrow, title, lead, lang }: { eyebrow: string; titl
             </p>
           )}
           {!lang && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="mt-4 max-w-3xl animate-rise font-display text-5xl font-semibold leading-[1.05] text-brand-950 sm:text-6xl">{title}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-ink-soft">{lead}</p>
+          <h1 className="mt-4 max-w-3xl animate-rise font-display text-[2.4rem] font-semibold leading-[1.1] sm:leading-[1.05] text-brand-950 sm:text-6xl">{title}</h1>
+          <p className="mt-5 max-w-2xl text-base text-ink-soft sm:mt-6 sm:text-lg">{lead}</p>
         </div>
       </div>
     </section>

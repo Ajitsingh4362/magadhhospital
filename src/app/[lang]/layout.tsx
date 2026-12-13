@@ -71,7 +71,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <ScrollProgress />
         <RevealObserver />
         <Header lang={lang} />
-        <main className="pb-20 md:pb-0">{children}</main>
+        <main>{children}</main>
         <Footer lang={lang} />
         <FloatingActions lang={lang} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
