@@ -100,9 +100,10 @@ export async function Footer({ lang }: { lang: Locale }) {
           </div>
         </div>
 
-        {/* Oversized wordmark, cut off by the bottom bar */}
-        <div aria-hidden className="pointer-events-none select-none overflow-hidden px-6 sm:px-12">
-          <p className="translate-y-[14%] bg-gradient-to-b from-brand-100 via-brand-50 to-white bg-clip-text text-center font-display text-[24vw] font-bold leading-[0.85] text-transparent lg:text-[14rem]">
+        {/* Oversized wordmark, cut off by the bottom bar. Sized from the card's own width (cqi) so the
+            whole word always fits: "MAGADH" is about 4.7× as wide as its font size, "मगध" about 1.9×. */}
+        <div aria-hidden className="@container pointer-events-none select-none overflow-hidden px-6 sm:px-12">
+          <p className={`translate-y-[14%] whitespace-nowrap bg-gradient-to-b from-brand-100 via-brand-50 to-white bg-clip-text text-center font-display font-bold leading-[0.85] text-transparent ${hi ? "text-[min(48cqi,15rem)]" : "text-[20cqi]"}`}>
             {hi ? "मगध" : "MAGADH"}
           </p>
         </div>
