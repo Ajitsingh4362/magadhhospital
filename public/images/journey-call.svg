@@ -1,0 +1,69 @@
+<svg width="800" height="640" viewBox="0 0 800 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<g id="Generated illustration">
+<g id="appointment-bubble">
+<path id="Vector" d="M530 93H647C666 93 681 108 681 127V195C681 214 666 229 647 229H561L524 254L533 229H530C511 229 496 214 496 195V127C496 108 511 93 530 93Z" fill="#FFF5E5" stroke-width="4" stroke-linejoin="round" stroke="#172B49"/>
+<path id="Vector_2" d="M578 128H599V150H621V171H599V193H578V171H556V150H578V128Z" fill="#ED8A32"/>
+</g>
+<g id="chair">
+<path id="Vector_3" d="M265 440L246 577M397 448L419 577" stroke-width="13" stroke-linecap="round" stroke="#172B49"/>
+<path id="Vector_4" d="M224 302C224 287 236 275 251 275H282C297 275 309 287 309 302V423H224V302Z" fill="#ED8A32"/>
+<path id="Vector_5" d="M281 276C297 276 309 288 309 304V424H281V276Z" fill="#D87528"/>
+<path id="Vector_6" d="M232 421H410C420 421 428 429 428 439V450H232C224 450 218 444 218 436C218 428 224 421 232 421Z" fill="#ED8A32"/>
+</g>
+<g id="man">
+<g id="far-leg">
+<path id="Vector_7" d="M311 408L404 419C428 422 445 439 442 461L427 548H391L392 470L318 465C297 463 288 450 289 432L311 408Z" fill="#172B49"/>
+<path id="Vector_8" d="M392 535H427L425 564H393L392 535Z" fill="#E9AB89"/>
+<path id="Vector_9" d="M390 554C400 560 414 560 426 553L449 566C457 571 461 578 460 584H379L382 565C383 560 386 557 390 554Z" fill="#172B49"/>
+<path id="Vector_10" d="M384 578H453" stroke-width="4" stroke-linecap="round" stroke="#FFF5E5"/>
+</g>
+<g id="near-leg">
+<path id="Vector_11" d="M331 397C353 402 374 414 394 415L458 419C478 420 488 431 490 450L501 549H463L444 469L351 468C322 468 303 451 303 428L331 397Z" fill="#253E60"/>
+<path id="Vector_12" d="M359 445L454 448L477 529" stroke-width="4" stroke-linecap="round" stroke="#172B49"/>
+<path id="Vector_13" d="M463 538H500L504 564H470L463 538Z" fill="#F2BE9D"/>
+<path id="Vector_14" d="M466 554C476 560 491 561 502 554L532 568C540 572 544 577 544 584H461L460 567C460 562 462 558 466 554Z" fill="#172B49"/>
+<path id="Vector_15" d="M468 578H536" stroke-width="4" stroke-linecap="round" stroke="#FFF5E5"/>
+</g>
+<g id="neck">
+<path id="Vector_16" d="M337 222L335 274L361 294L385 268L376 220L337 222Z" fill="#F2BE9D"/>
+<path id="Vector_17" d="M340 229C349 243 362 250 381 249L376 222L340 229Z" fill="#E3A17E"/>
+</g>
+<g id="shirt">
+<path id="Vector_18" d="M335 259C321 263 303 267 292 281C278 299 280 331 285 358L286 414C314 430 359 432 392 417L389 340L407 312L393 281C388 273 381 268 378 266C367 280 347 281 335 259Z" fill="#ED8A32"/>
+<path id="Vector_19" d="M292 319L310 328L319 410C340 419 368 419 392 412V417C357 433 315 430 286 414L285 355L292 319Z" fill="#D87528"/>
+<path id="Vector_20" d="M335 264C345 282 366 286 380 271" stroke-width="4" stroke-linecap="round" stroke="#FFF5E5"/>
+</g>
+<g id="calling-arm">
+<path id="Vector_21" d="M387 295L414 320L431 262L427 225L445 220C452 230 454 246 452 259L439 330C437 345 429 354 418 353C405 352 392 341 376 325L387 295Z" fill="#F2BE9D"/>
+<path id="Vector_22" d="M383 273C396 277 409 293 419 306L392 335L367 309L383 273Z" fill="#ED8A32"/>
+<path id="Vector_23" d="M394 331L414 310" stroke-width="4" stroke-linecap="round" stroke="#D87528"/>
+<path id="Vector_24" d="M420 331L435 271" stroke-width="3" stroke-linecap="round" stroke="#E3A17E"/>
+</g>
+<g id="head">
+<path id="Vector_25" d="M329 170C333 145 354 133 379 139C405 145 412 164 410 188L419 205C421 210 417 213 409 214L407 230C404 245 388 249 374 245C355 240 344 226 340 211C326 211 318 201 320 190C321 183 326 179 332 182L329 170Z" fill="#F2BE9D"/>
+<path id="Vector_26" d="M332 187C325 182 320 184 318 189C306 165 312 141 330 132C334 117 357 111 373 120C390 116 411 130 415 146C420 162 410 173 400 176L393 156C374 165 354 160 345 158L342 187L337 201L331 197L332 187Z" fill="#172B49"/>
+<path id="Vector_27" d="M328 190C334 188 337 193 335 199" stroke-width="3" stroke-linecap="round" stroke="#E3A17E"/>
+<path id="Vector_28" d="M389 184L400 185" stroke-width="4" stroke-linecap="round" stroke="#172B49"/>
+<path id="Vector_29" d="M398 195C398 197 397 199 395 199C393 199 392 197 392 195C392 193 393 192 395 192C397 192 398 193 398 195Z" fill="#172B49"/>
+<path id="Vector_30" d="M387 216C394 212 401 214 407 218L405 223C400 220 394 219 389 222L387 216Z" fill="#172B49"/>
+<path id="Vector_31" d="M389 231C394 233 399 232 402 230" stroke-width="2.5" stroke-linecap="round" stroke="#B66E51"/>
+</g>
+<g id="smartphone">
+<path id="Vector_32" d="M417 174L435 170C439 169 442 172 443 176L454 226C455 230 453 233 449 234L431 238C427 239 424 236 423 232L412 182C411 178 413 175 417 174Z" fill="#172B49"/>
+<path id="Vector_33" d="M419 181L437 177L447 224L429 228L419 181Z" fill="#385579"/>
+<path id="Vector_34" d="M421 178L427 177" stroke-width="2.5" stroke-linecap="round" stroke="#FFF5E5"/>
+</g>
+<g id="phone-hand">
+<path id="Vector_35" d="M434 247L427 225L421 214C418 209 420 205 424 206L432 215L438 212L434 191C433 186 439 184 442 190L450 214C454 225 450 238 447 244L434 247Z" fill="#F2BE9D"/>
+<path id="Vector_36" d="M437 216L441 229" stroke-width="2.5" stroke-linecap="round" stroke="#E3A17E"/>
+</g>
+<g id="resting-arm">
+<path id="Vector_37" d="M291 324L319 329L323 380L370 402L389 400C397 400 404 404 408 409L416 420C419 425 415 429 411 426L401 418H391L400 425C404 429 401 433 397 432L379 425L365 422L305 402C296 399 291 391 291 382V324Z" fill="#F2BE9D"/>
+<path id="Vector_38" d="M302 280C318 281 327 293 328 311L329 343L284 346L282 316C281 296 288 282 302 280Z" fill="#ED8A32"/>
+<path id="Vector_39" d="M287 343L325 341" stroke-width="4" stroke-linecap="round" stroke="#D87528"/>
+<path id="Vector_40" d="M375 411L389 410L400 415" stroke-width="2.5" stroke-linecap="round" stroke="#E3A17E"/>
+</g>
+</g>
+</g>
+</svg>

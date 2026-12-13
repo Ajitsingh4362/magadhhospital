@@ -1,0 +1,27 @@
+<svg width="120" height="132" viewBox="0 0 120 132" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Magadh Hospital</title>
+  <defs>
+    <linearGradient id="mh-leaf" x1="20" y1="10" x2="100" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2457B0"/>
+      <stop offset="1" stop-color="#0F2557"/>
+    </linearGradient>
+    <linearGradient id="mh-saffron" x1="36" y1="50" x2="84" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F6A53A"/>
+      <stop offset="1" stop-color="#E5761C"/>
+    </linearGradient>
+  </defs>
+  <!-- Bodhi (peepal) leaf, Magadh's emblem: heart-shaped base, long drip-tip pointing up -->
+  <path d="M60 2C61 12 63 20 68 27C78 38 105 50 109 76C112 97 99 115 80 115C70 115 63.5 109 60 101C56.5 109 50 115 40 115C21 115 8 97 11 76C15 50 42 38 52 27C57 20 59 12 60 2Z" fill="url(#mh-leaf)"/>
+  <!-- Stem -->
+  <path d="M60 101C60 110 61 119 64 128" stroke="#0F2557" stroke-width="5" stroke-linecap="round"/>
+  <!-- Veins -->
+  <g stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2.4" stroke-linecap="round">
+    <path d="M60 12V48"/>
+    <path d="M81 62Q92 55 99 50M39 62Q28 55 21 50"/>
+    <path d="M84 84Q95 85 103 82M36 84Q25 85 17 82"/>
+    <path d="M74 98Q80 104 86 108M46 98Q40 104 34 108"/>
+  </g>
+  <!-- Saffron halo with medical cross -->
+  <circle cx="60" cy="75" r="25" fill="url(#mh-saffron)"/>
+  <path d="M55 58H65V70H77V80H65V92H55V80H43V70H55Z" fill="#FFFFFF"/>
+</svg>
