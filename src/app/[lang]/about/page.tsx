@@ -37,8 +37,14 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-600">{p.mission[lang]}</p>
             <p className="mt-2 font-display text-2xl text-brand-950">“{p.missionText[lang]}”</p>
           </blockquote>
-          <div className="mt-10 flex flex-wrap items-center gap-5 rounded-3xl bg-white p-6 ring-1 ring-ink/[0.07]">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-800 font-display text-lg font-semibold text-white">RV</span>
+          <div className="mt-10 flex flex-wrap items-center gap-5 rounded-3xl bg-white p-5 ring-1 ring-ink/[0.07]">
+            <Image
+              src={hospital.owner.photo}
+              alt={hospital.owner.name[lang]}
+              width={96}
+              height={120}
+              className="h-28 w-24 rounded-2xl object-cover object-top ring-4 ring-accent-100"
+            />
             <div className="flex-1">
               <p className="text-lg font-semibold text-brand-950">{hospital.owner.name[lang]}</p>
               <p className="text-sm text-ink-soft">{hospital.owner.role[lang]}</p>

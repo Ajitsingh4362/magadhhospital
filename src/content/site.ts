@@ -41,6 +41,7 @@ export const hospital = {
     name: { en: "Ram Vinay Singh", hi: "राम विनय सिंह" },
     role: { en: "Owner, Magadh Hospital", hi: "संचालक, मगध हॉस्पिटल" },
     phone: "9835800083",
+    photo: "/images/ram-vinay-singh.webp",
   },
 };
 
