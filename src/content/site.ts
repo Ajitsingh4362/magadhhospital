@@ -301,6 +301,7 @@ export const doctors: Doctor[] = [
       en: "Dr. Rajeev Kumar Ranjan is a surgeon (M.S.) with fellowships in minimal access surgery (F.M.A.S.) and F.I.S.C.P. He performs laser surgery for piles, fistula and fissure, and laparoscopic surgery for hernia, gallbladder, appendix and uterus, so that patients have less pain and recover faster.",
       hi: "डॉ. राजीव कुमार रंजन सर्जन (एम.एस.) हैं और उन्होंने मिनिमल एक्सेस सर्जरी (एफ.एम.ए.एस.) और एफ.आई.एस.सी.पी. फ़ेलोशिप की है। वे बवासीर, भगंदर और फिशर की लेज़र सर्जरी, और हर्निया, पित्त की थैली, अपेंडिक्स व बच्चेदानी का दूरबीन से ऑपरेशन करते हैं, ताकि मरीज़ को कम दर्द हो और रिकवरी जल्दी हो।",
     },
+    photo: "/images/dr-rajeev-kumar-ranjan.webp",
     initials: "RR",
   },
   {
