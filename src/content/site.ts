@@ -315,6 +315,7 @@ export const doctors: Doctor[] = [
       en: "Dr. Vandana Kumari completed her M.B.B.S. at PMCH, Dhanbad. She sees patients in the OPD and looks after women's health and patient care in the hospital.",
       hi: "डॉ. वंदना कुमारी ने पीएमसीएच, धनबाद से एम.बी.बी.एस. किया है। वे ओपीडी में मरीज़ों को देखती हैं और अस्पताल में महिला स्वास्थ्य व मरीज़ों की देखभाल संभालती हैं।",
     },
+    photo: "/images/dr-vandana-kumari.webp",
     initials: "VK",
   },
 ];
