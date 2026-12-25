@@ -9,8 +9,8 @@ export const pageSeo = {
   "": {
     title: { en: "Magadh Hospital Jehanabad | Laser, Laparoscopic & Stone Surgery", hi: "मगध हॉस्पिटल जहानाबाद | बवासीर, पथरी, हर्निया का ऑपरेशन" },
     description: {
-      en: "Magadh Hospital, opposite Sadar Hospital, PG Road, Jehanabad. Laser surgery for piles, laparoscopic surgery, kidney stones, delivery and fracture care. Call 9835800083.",
-      hi: "मगध हॉस्पिटल, सदर अस्पताल के सामने, पी.जी. रोड, जहानाबाद। बवासीर की लेज़र सर्जरी, दूरबीन से ऑपरेशन, पथरी, डिलीवरी और हड्डी का इलाज। कॉल करें 9835800083।",
+      en: "Magadh Hospital, opposite Sadar Hospital, PG Road, Jehanabad. Laser surgery for piles, laparoscopic surgery, kidney stones, delivery and fracture care. Call 8871428458.",
+      hi: "मगध हॉस्पिटल, सदर अस्पताल के सामने, पी.जी. रोड, जहानाबाद। बवासीर की लेज़र सर्जरी, दूरबीन से ऑपरेशन, पथरी, डिलीवरी और हड्डी का इलाज। कॉल करें 8871428458।",
     },
   },
   "/about": {
@@ -51,8 +51,8 @@ export const pageSeo = {
   "/contact": {
     title: { en: "Phone Number, Address & Appointment, Jehanabad", hi: "फ़ोन नंबर, पता और अपॉइंटमेंट, जहानाबाद" },
     description: {
-      en: "Call Magadh Hospital on 9835800083, 9934226283 or 9955550537, or book online. A Salam Plaza, 2nd Floor, opposite Sadar Hospital, PG Road, Jehanabad.",
-      hi: "मगध हॉस्पिटल को कॉल करें: 9835800083, 9934226283, 9955550537, या ऑनलाइन अपॉइंटमेंट लें। ए सलाम प्लाज़ा, दूसरी मंज़िल, सदर अस्पताल के सामने, पी.जी. रोड, जहानाबाद।",
+      en: "OPD booking: 8871428458. Emergency: 9835800083. Call or book online. A Salam Plaza, 2nd Floor, opposite Sadar Hospital, PG Road, Jehanabad.",
+      hi: "ओपीडी बुकिंग: 8871428458। इमरजेंसी: 9835800083। कॉल करें या ऑनलाइन अपॉइंटमेंट लें। ए सलाम प्लाज़ा, दूसरी मंज़िल, सदर अस्पताल के सामने, पी.जी. रोड, जहानाबाद।",
     },
   },
   "/first-aid": {

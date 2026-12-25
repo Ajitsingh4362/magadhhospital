@@ -22,7 +22,7 @@ export function FloatingActions({ lang }: { lang: Locale }) {
         aria-label={lang === "hi" ? "अस्पताल से संपर्क करें" : "Contact the hospital"}
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-ink/10 bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden"
       >
-        <a href={telHref(hospital.phones[0])} className="flex flex-col items-center justify-center gap-1 rounded-xl bg-alert py-2 text-[13px] font-semibold text-white">
+        <a href={telHref(hospital.bookingPhone)} className="flex flex-col items-center justify-center gap-1 rounded-xl bg-alert py-2 text-[13px] font-semibold text-white">
           <Phone className="ring-shake size-5" /> {lang === "hi" ? "कॉल" : "Call"}
         </a>
         <a
