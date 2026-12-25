@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, Phone, UserRound, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { hospital, telHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
 
@@ -158,14 +158,6 @@ export function Header({ lang }: { lang: Locale }) {
               <UserRound className="size-5" /> {ui.patientLogin[lang]}
             </Link>
           )}
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <a href={telHref(hospital.emergencyPhone)} className="flex items-center justify-center gap-2 rounded-2xl bg-alert py-3.5 font-semibold text-white">
-              <Phone className="size-4" /> {ui.emergency[lang]}
-            </a>
-            <Link href={`/${lang}/contact#book`} onClick={() => setOpen(false)} className="flex items-center justify-center rounded-2xl bg-brand-800 py-3.5 font-semibold text-white">
-              {ui.book[lang]}
-            </Link>
-          </div>
         </div>
       )}
     </header>
