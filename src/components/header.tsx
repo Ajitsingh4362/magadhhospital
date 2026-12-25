@@ -4,9 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, UserRound, X } from "lucide-react";
 import { hospital, telHref, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
+
+// The patient portal needs the clinic database
+const hasPortal = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
 
 const links = ["", "/about", "/services", "/doctors", "/facilities", "/gallery", "/contact"] as const;
 const keys = ["home", "about", "services", "doctors", "facilities", "gallery", "contact"] as const;
@@ -97,6 +100,16 @@ export function Header({ lang }: { lang: Locale }) {
           >
             {lang === "hi" ? "EN" : "हिं"}
           </Link>
+          {hasPortal && (
+            <Link
+              href="/patient-login"
+              title={ui.patientLogin[lang]}
+              aria-label={ui.patientLogin[lang]}
+              className="hidden size-10 items-center justify-center rounded-full text-brand-800 ring-1 ring-ink/10 transition hover:bg-brand-50 hover:ring-brand-700 sm:flex"
+            >
+              <UserRound className="size-4" />
+            </Link>
+          )}
           <a
             href={telHref(hospital.emergencyPhone)}
             className="hidden items-center gap-2 rounded-full bg-alert/10 px-4 py-2.5 text-sm font-semibold text-alert transition hover:bg-alert hover:text-white md:inline-flex"
@@ -138,6 +151,11 @@ export function Header({ lang }: { lang: Locale }) {
               </Link>
             ))}
           </div>
+          {hasPortal && (
+            <Link href="/patient-login" className="mt-2 flex items-center gap-3 rounded-2xl bg-brand-50 px-4 py-3.5 text-lg font-semibold text-brand-900">
+              <UserRound className="size-5" /> {ui.patientLogin[lang]}
+            </Link>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <a href={telHref(hospital.emergencyPhone)} className="flex items-center justify-center gap-2 rounded-2xl bg-alert py-3.5 font-semibold text-white">
               <Phone className="size-4" /> {ui.emergency[lang]}

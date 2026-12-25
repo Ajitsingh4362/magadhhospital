@@ -14,6 +14,7 @@ export const ui = {
   book: { en: "Book Appointment", hi: "अपॉइंटमेंट बुक करें" },
   callNow: { en: "Call Now", hi: "अभी कॉल करें" },
   emergency: { en: "Emergency", hi: "इमरजेंसी" },
+  patientLogin: { en: "Patient Login", hi: "पेशेंट लॉगिन" },
   emergencyBar: { en: "24×7 Emergency Helpline", hi: "24×7 इमरजेंसी हेल्पलाइन" },
   whatsapp: { en: "WhatsApp", hi: "व्हाट्सऐप" },
   viewAll: { en: "View all", hi: "सभी देखें" },

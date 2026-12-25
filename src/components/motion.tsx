@@ -36,8 +36,19 @@ export function RevealObserver() {
       document.querySelectorAll(".reveal:not(.in)").forEach((el) => reveal.observe(el));
       document.querySelectorAll(".anim-zone").forEach((el) => zones.observe(el));
     });
+    // Content streamed in later (gallery photos loaded from the database) also gets revealed.
+    const added = new MutationObserver((records) => {
+      for (const r of records)
+        r.addedNodes.forEach((node) => {
+          if (!(node instanceof Element)) return;
+          if (node.matches(".reveal:not(.in)")) reveal.observe(node);
+          node.querySelectorAll(".reveal:not(.in)").forEach((el) => reveal.observe(el));
+        });
+    });
+    added.observe(document.body, { childList: true, subtree: true });
     return () => {
       cancelAnimationFrame(raf);
+      added.disconnect();
       reveal.disconnect();
       zones.disconnect();
     };

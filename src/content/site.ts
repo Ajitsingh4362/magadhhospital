@@ -405,8 +405,9 @@ export const faqs: { q: L; a: L }[] = [
  * Real photos of the hospital (patients' faces are blurred), shown on the Gallery page.
  * Files live in public/images/gallery; w and h are the image size in pixels.
  */
-export type GalleryPhoto = { src: string; alt: L; w: number; h: number };
-export const gallery: GalleryPhoto[] = [
+/** w and h are missing for photos uploaded from the admin panel. */
+export type GalleryPhoto = { src: string; alt: L; w?: number; h?: number };
+export const gallery: Required<GalleryPhoto>[] = [
   { src: "/images/gallery/hospital-board.webp", w: 1524, h: 762, alt: { en: "Magadh Hospital signboard", hi: "मगध हॉस्पिटल का बोर्ड" } },
   { src: "/images/gallery/corridor.webp", w: 1600, h: 900, alt: { en: "Corridor and general ward", hi: "गलियारा और जनरल वार्ड" } },
   { src: "/images/gallery/examination-room.webp", w: 1600, h: 900, alt: { en: "Examination room", hi: "जाँच कक्ष" } },

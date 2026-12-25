@@ -50,23 +50,37 @@ export function Gallery({ items, lang }: { items: GalleryPhoto[]; lang: Locale }
             style={{ "--d": `${(k % 3) * 90}ms` } as React.CSSProperties}
             className="reveal group relative block w-full break-inside-avoid overflow-hidden rounded-[1.75rem] bg-brand-950 text-left ring-1 ring-ink/[0.06]"
           >
-            <Image
-              src={g.src}
-              alt={g.alt[lang]}
-              width={g.w}
-              height={g.h}
-              sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-              className="h-auto w-full transition duration-700 group-hover:scale-[1.04] group-hover:opacity-90"
-            />
+            {g.w && g.h ? (
+              <Image
+                src={g.src}
+                alt={g.alt[lang]}
+                width={g.w}
+                height={g.h}
+                sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                className="h-auto w-full transition duration-700 group-hover:scale-[1.04] group-hover:opacity-90"
+              />
+            ) : (
+              <span className="relative block aspect-[4/3]">
+                <Image
+                  src={g.src}
+                  alt={g.alt[lang]}
+                  fill
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition duration-700 group-hover:scale-[1.04] group-hover:opacity-90"
+                />
+              </span>
+            )}
             <span className="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 font-display text-xs font-semibold text-brand-950 shadow-sm backdrop-blur">
               {label(k)}
             </span>
             <span className="absolute right-4 top-4 flex size-10 scale-75 items-center justify-center rounded-full bg-white/90 text-brand-950 opacity-0 shadow-sm transition duration-300 group-hover:scale-100 group-hover:opacity-100">
               <Expand className="size-4" />
             </span>
-            <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-brand-950/90 via-brand-950/40 p-5 pt-16 text-[15px] font-semibold text-white transition duration-500 group-hover:translate-y-0">
-              {g.alt[lang]}
-            </span>
+            {g.alt[lang] && (
+              <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-brand-950/90 via-brand-950/40 p-5 pt-16 text-[15px] font-semibold text-white transition duration-500 group-hover:translate-y-0">
+                {g.alt[lang]}
+              </span>
+            )}
           </button>
         ))}
       </div>
