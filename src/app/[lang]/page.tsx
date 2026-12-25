@@ -11,6 +11,7 @@ import { ServiceIcon } from "@/components/icons";
 import { QuickBook } from "@/components/quick-book";
 import { RotatingWords } from "@/components/rotating-words";
 import { DegreeBadges, DoctorAvatar, DoctorCard, Eyebrow, SectionHead, SplitWords } from "@/components/ui";
+import { faqSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
@@ -40,7 +41,7 @@ const WHY_ICONS = [Award, Sparkles, HeartHandshake, MapPinned];
 export async function generateMetadata({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return { ...pageMeta(lang, "", hospital.name[lang], hospital.tagline[lang]), title: { absolute: `${hospital.name[lang]} — ${hospital.place[lang]}` } };
+  return pageMeta(lang, "");
 }
 
 /** One tile of the departments bento grid. */
@@ -109,6 +110,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
+      <JsonLd data={faqSchema(lang)} />
       {/* HERO: framed navy panel with the theatre photo and a quick-booking card.
           With a mouse the photo drifts and a warm glow follows the pointer. */}
       <section className="anim-zone px-3 pt-3 sm:px-4">

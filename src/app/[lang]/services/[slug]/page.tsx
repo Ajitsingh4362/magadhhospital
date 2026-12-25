@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Phone } from "lucide-react";
+import { ArrowLeft, Check, MapPin, Phone } from "lucide-react";
 import { hospital, locales, telHref, visibleServices } from "@/content/site";
 import { ui } from "@/content/ui";
 import { ServiceIcon } from "@/components/icons";
 import { AppointmentForm } from "@/components/appointment-form";
 import { Eyebrow, ServiceCard, SplitWords } from "@/components/ui";
+import { breadcrumbSchema, JsonLd, serviceSchema } from "@/lib/schema";
+import type { SeoPath } from "@/content/seo";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -17,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services/[
   const { lang, slug } = await params;
   const s = visibleServices().find((x) => x.slug === slug);
   if (!isLocale(lang) || !s) return {};
-  return pageMeta(lang, `/services/${slug}`, `${s.title[lang]} — ${lang === "hi" ? "जहानाबाद" : "Jehanabad"}`, s.short[lang]);
+  return pageMeta(lang, `/services/${slug}` as SeoPath);
 }
 
 export default async function ServicePage({ params }: PageProps<"/[lang]/services/[slug]">) {
@@ -28,6 +30,8 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
 
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.pages.servicesTitle[lang], "/services"], [s.title[lang], `/services/${s.slug}`])} />
+      <JsonLd data={serviceSchema(lang, s)} />
       <section className="px-3 pt-3 sm:px-4">
         <div className="pointer-zone relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-100/60 ring-1 ring-brand-600/10 sm:rounded-[2.5rem]">
           <div className="grid-lines absolute inset-0" aria-hidden />
@@ -47,6 +51,9 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               <div>
                 <h1 className="font-display text-5xl font-semibold leading-tight text-brand-950 sm:text-6xl"><SplitWords text={s.title[lang]} /></h1>
                 <p className="mt-3 text-lg text-ink-soft">{s.short[lang]}</p>
+                <p className="mt-3 flex items-start gap-2 text-ink-soft">
+                  <MapPin className="mt-1 size-4 shrink-0 text-accent-500" /> {hospital.name[lang]}, {hospital.address[lang]}
+                </p>
               </div>
             </div>
           </div>
@@ -57,7 +64,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
         <div>
           {s.image && (
             <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-[2rem]">
-              <Image src={s.image} alt="" fill priority sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
+              <Image src={s.image} alt={s.title[lang]} fill priority sizes="(min-width: 1024px) 680px, 100vw" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 via-transparent" />
             </div>
           )}

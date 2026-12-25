@@ -2,12 +2,13 @@ import { notFound } from "next/navigation";
 import { visibleServices } from "@/content/site";
 import { ui } from "@/content/ui";
 import { PageHero, ServiceCard } from "@/components/ui";
+import { breadcrumbSchema, JsonLd } from "@/lib/schema";
 import { isLocale, pageMeta } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">) {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return pageMeta(lang, "/services", ui.pages.servicesTitle[lang], ui.pages.servicesLead[lang]);
+  return pageMeta(lang, "/services");
 }
 
 export default async function Services({ params }: PageProps<"/[lang]/services">) {
@@ -15,6 +16,7 @@ export default async function Services({ params }: PageProps<"/[lang]/services">
   if (!isLocale(lang)) notFound();
   return (
     <>
+      <JsonLd data={breadcrumbSchema(lang, [ui.pages.servicesTitle[lang], "/services"])} />
       <PageHero lang={lang} eyebrow={ui.sections.servicesEyebrow[lang]} title={ui.pages.servicesTitle[lang]} lead={ui.pages.servicesLead[lang]} />
       <section className="mx-auto grid max-w-7xl gap-5 px-5 py-20 sm:grid-cols-2 lg:grid-cols-4">
         {visibleServices().map((s, i) => (
