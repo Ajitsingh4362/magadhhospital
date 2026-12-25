@@ -38,7 +38,7 @@ export function AppointmentForm({ lang, defaultService }: { lang: Locale; defaul
       setSent(true);
       form.reset();
     } catch {
-      setError(`${f.failed[lang]} ${hospital.bookingPhone}`);
+      setError(`${f.failed[lang]} ${hospital.phones[0]}`);
     } finally {
       setBusy(false);
     }

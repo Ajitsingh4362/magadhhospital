@@ -45,7 +45,7 @@ export function QuickBook({ lang }: { lang: Locale }) {
       if (!res.ok || !out.saved) throw new Error("not saved");
       setBookedName(data.name.trim());
     } catch {
-      setError(`${f.failed[lang]} ${hospital.bookingPhone}`);
+      setError(`${f.failed[lang]} ${hospital.phones[0]}`);
     } finally {
       setBusy(false);
     }
@@ -75,8 +75,8 @@ export function QuickBook({ lang }: { lang: Locale }) {
               ? `${bookedName} जी, अस्पताल जल्द ही आपको कॉल करके समय की पुष्टि करेगा।`
               : `Thank you, ${bookedName}. The hospital will call you shortly to confirm the time.`}
           </p>
-          <a href={telHref(hospital.bookingPhone)} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-brand-900">
-            <Phone className="size-4" /> {hospital.bookingPhone}
+          <a href={telHref(hospital.phones[0])} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-brand-900">
+            <Phone className="size-4" /> {hospital.phones[0]}
           </a>
           <button type="button" onClick={() => { setBookedName(""); setDay(0); }} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-white/75 hover:text-white">
             <RotateCcw className="size-3.5" /> {hi ? "एक और बुकिंग करें" : "Book another"}

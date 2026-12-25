@@ -81,7 +81,6 @@ export async function Footer({ lang }: { lang: Locale }) {
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-4 shrink-0 text-accent-500" />
                 <span>
-                  <a href={telHref(hospital.bookingPhone)} className="mb-1 block font-semibold text-brand-950 hover:text-brand-800">{ui.opdBooking[lang]}: +91 {hospital.bookingPhone}</a>
                   {hospital.phones.map((p) => (
                     <a key={p} href={telHref(p)} className="block hover:text-brand-800">+91 {p}</a>
                   ))}

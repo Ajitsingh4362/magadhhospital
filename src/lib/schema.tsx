@@ -24,13 +24,10 @@ export function hospitalSchema() {
         logo: `${siteUrl}/images/logo.png`,
         image: [`${siteUrl}/images/gallery/hospital-board.webp`, `${siteUrl}/images/hero-operation-theatre.webp`],
         telephone: `+91${hospital.phones[0]}`,
-        contactPoint: [
-          { phone: hospital.bookingPhone, type: "reservations" },
-          ...hospital.emergencyPhones.map((phone) => ({ phone, type: "emergency" })),
-        ].map(({ phone, type }) => ({
+        contactPoint: hospital.emergencyPhones.map((p) => ({
           "@type": "ContactPoint",
-          telephone: `+91${phone}`,
-          contactType: type,
+          telephone: `+91${p}`,
+          contactType: "emergency",
           areaServed: "IN",
           availableLanguage: ["Hindi", "English"],
         })),

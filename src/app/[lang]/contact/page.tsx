@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CalendarCheck, Clock, Mail, MapPin, Phone, Siren } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Siren } from "lucide-react";
 import { hospital, mapEmbed, mapLink, telHref } from "@/content/site";
 import { ui } from "@/content/ui";
 import { AppointmentForm } from "@/components/appointment-form";
@@ -18,7 +18,6 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
   if (!isLocale(lang)) notFound();
 
   const cards = [
-    { icon: CalendarCheck, label: ui.opdBooking[lang], body: <a href={telHref(hospital.bookingPhone)} className="text-xl font-semibold text-brand-950 hover:text-brand-700">+91 {hospital.bookingPhone}</a> },
     { icon: Siren, label: ui.emergency[lang], body: <a href={telHref(hospital.emergencyPhone)} className="text-xl font-semibold text-alert">+91 {hospital.emergencyPhone}</a> },
     {
       icon: Phone, label: ui.footer.reach[lang],

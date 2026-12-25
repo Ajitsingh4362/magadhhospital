@@ -26,7 +26,6 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   const { lang, slug } = await params;
   const s = visibleServices().find((x) => x.slug === slug);
   if (!isLocale(lang) || !s) notFound();
-  const callPhone = slug === "emergency" ? hospital.emergencyPhone : hospital.bookingPhone;
   const others = visibleServices().filter((x) => x.slug !== slug && x.featured).slice(0, 3);
 
   return (
@@ -89,8 +88,8 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               </li>
             ))}
           </ul>
-          <a href={telHref(callPhone)} className="mt-10 inline-flex items-center gap-3 rounded-2xl bg-accent-100 px-6 py-4 font-semibold text-accent-600">
-            <Phone className="size-5" /> {ui.callNow[lang]}: +91 {callPhone}
+          <a href={telHref(hospital.emergencyPhone)} className="mt-10 inline-flex items-center gap-3 rounded-2xl bg-accent-100 px-6 py-4 font-semibold text-accent-600">
+            <Phone className="size-5" /> {ui.callNow[lang]}: +91 {hospital.emergencyPhone}
           </a>
         </div>
         <aside id="book" className="h-fit rounded-3xl bg-white p-7 shadow-[0_30px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-ink/[0.07] lg:sticky lg:top-28">

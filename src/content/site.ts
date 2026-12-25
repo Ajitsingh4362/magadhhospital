@@ -26,8 +26,6 @@ export const hospital = {
   /** Used in Google's address data. */
   street: "A Salam Plaza, 2nd Floor, in front of Sadar Hospital, PG Road",
   city: "Jehanabad",
-  /** For OPD appointments: the Call button, booking messages and department pages. */
-  bookingPhone: "8871428458",
   phones: ["9835800083", "9934226283", "9955550537"],
   emergencyPhone: "9835800083",
   /** Emergency helpline numbers, in the order they should be tried. */
