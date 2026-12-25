@@ -30,7 +30,7 @@ export const hospital = {
   emergencyPhone: "9835800083",
   /** Emergency helpline numbers, in the order they should be tried. */
   emergencyPhones: ["9835800083", "9934226283", "9955550537"],
-  whatsapp: "919835800083",
+  whatsapp: "918871428458",
   email: "rajeevrkr1991@gmail.com",
   mapQuery: "Sadar Hospital PG Road Jehanabad Bihar",
   hours: {
