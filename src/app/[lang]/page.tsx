@@ -110,10 +110,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return (
     <>
       {/* HERO: framed navy panel with the theatre photo and a quick-booking card.
-          Moves: the photo zooms slowly, drifts against the pointer and lags on scroll; a warm glow
-          follows the pointer; a heartbeat pulse runs along the stats line; parts arrive one by one. */}
+          With a mouse the photo drifts and a warm glow follows the pointer. */}
       <section className="anim-zone px-3 pt-3 sm:px-4">
-        <div className="pointer-zone grain relative isolate overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
+        <div className="pointer-zone relative isolate overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
           <div className="absolute inset-y-0 right-0 -z-10 w-full overflow-hidden lg:w-[64%] lg:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
             <div data-parallax="0.06" className="absolute inset-0">
               <div className="depth absolute -inset-6" style={{ "--depth": -16 } as React.CSSProperties}>
@@ -167,7 +166,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </Link>
               )}
             </div>
-            <div className="stagger lg:mb-2" style={{ "--d": "300ms" } as React.CSSProperties}>
+            <div id="book" className="stagger scroll-mt-24 lg:mb-2">
               {/* Floating badges above the booking card (laptops) */}
               <div className="mb-6 hidden flex-col items-end gap-3 lg:flex">
                 <span className="depth float-slow inline-flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 backdrop-blur-md" style={{ "--depth": 18 } as React.CSSProperties}>
@@ -187,7 +186,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
 
           <dl className="relative mx-auto grid max-w-7xl grid-cols-2 border-t border-white/10 px-5 sm:px-10 lg:grid-cols-4">
-            {/* Heartbeat: a bright pulse runs along the line above the stats */}
+            {/* Heartbeat trace along the line above the stats */}
             <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 -top-[30px] h-[60px] w-full" aria-hidden>
               <path d={ECG_PATH} pathLength={1} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
               <path d={ECG_PATH} pathLength={1} fill="none" stroke="#f08a3a" strokeWidth="2.25" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" className="heartbeat-pulse" />
@@ -225,7 +224,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* DEPARTMENTS: bento grid */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
+      <section className="below-fold mx-auto max-w-7xl px-5 py-16 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-5 sm:gap-6">
           <SectionHead eyebrow={s.servicesEyebrow[lang]} title={s.servicesTitle[lang]} />
           <Link href={`/${lang}/services`} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-brand-800 ring-1 ring-ink/10 hover:ring-brand-700">
@@ -263,7 +262,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* BAND: department names sliding past in large type, solid and outlined in turn */}
-      <section aria-hidden className="band anim-zone -mt-4 overflow-hidden pb-14 sm:-mt-8 sm:pb-20">
+      <section aria-hidden className="below-fold band anim-zone -mt-4 overflow-hidden pb-14 sm:-mt-8 sm:pb-20">
         <div className="band-track flex w-max">
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0 items-center">
@@ -281,7 +280,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* COMPARISON: open surgery vs laser / laparoscopic */}
-      <section className="px-3 sm:px-4">
+      <section className="below-fold px-3 sm:px-4">
         <div className="relative overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.06] sm:rounded-[2.5rem]">
           <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:gap-12 sm:px-10 sm:py-20 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="reveal px-1 sm:px-0">
@@ -320,7 +319,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* DOCTOR SPOTLIGHT */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
+      <section className="below-fold mx-auto max-w-7xl px-5 py-16 sm:py-24">
         <div className="grid items-center gap-10 sm:gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="reveal relative mx-auto w-full max-w-[20rem] sm:max-w-md">
             <div className="blob absolute -left-3 -top-3 size-32 rounded-full bg-accent-100 sm:-left-4 sm:-top-4 sm:size-40" aria-hidden />
@@ -369,7 +368,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* WOMEN'S CARE */}
-      <section className="mx-auto max-w-7xl px-5">
+      <section className="below-fold mx-auto max-w-7xl px-5">
         <div className="reveal relative grid overflow-hidden rounded-[2rem] bg-gradient-to-br from-accent-100 via-[#fff4e8] to-white ring-1 ring-accent-500/15 sm:rounded-[2.5rem] lg:grid-cols-[1.2fr_0.8fr]">
           <div className="p-6 sm:p-12">
             <Eyebrow>{s.womenEyebrow[lang]}</Eyebrow>
@@ -403,7 +402,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* PATIENT JOURNEY: connected timeline */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
+      <section className="below-fold mx-auto max-w-7xl px-5 py-16 sm:py-24">
         <SectionHead center eyebrow={hi ? "कैसे काम करते हैं" : "How it works"} title={hi ? "पहली कॉल से पूरी रिकवरी तक" : "From first call to full recovery"} />
         <div className="relative mt-10 sm:mt-16">
           {/* Dashed connector: vertical through the circles on phones, horizontal on laptops */}
@@ -431,8 +430,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* WHY US */}
-      <section className="px-3 sm:px-4">
-        <div className="grain relative overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
+      <section className="below-fold px-3 sm:px-4">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.5rem]">
           <div className="grid-lines grid-lines-light absolute inset-0" aria-hidden />
           <Image src="/images/logo.svg" alt="" width={420} height={462} className="float-slower absolute -bottom-24 -left-16 h-[30rem] w-auto opacity-[0.06]" aria-hidden />
           <div className="relative mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:gap-12 sm:px-10 sm:py-20 lg:grid-cols-[0.9fr_1.1fr]">
@@ -461,7 +460,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* VISIT + EMERGENCY */}
-      <section className="mx-auto grid max-w-7xl gap-4 px-5 pt-16 sm:pt-24 lg:grid-cols-[1.35fr_1fr]">
+      <section className="below-fold mx-auto grid max-w-7xl gap-4 px-5 pt-16 sm:pt-24 lg:grid-cols-[1.35fr_1fr]">
         <div className="reveal overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.07]">
           <iframe
             title={s.visitTitle[lang]}
@@ -510,7 +509,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
+      <section className="below-fold mx-auto max-w-7xl px-5 py-16 sm:py-24">
         <SectionHead center eyebrow={s.faqEyebrow[lang]} title={s.faqTitle[lang]} />
         <div className="mt-8 grid items-start gap-3 sm:mt-12 sm:gap-4 md:grid-cols-2">
           {faqs.map((f) => (

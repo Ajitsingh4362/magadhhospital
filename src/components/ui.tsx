@@ -8,7 +8,7 @@ import { ui } from "@/content/ui";
 
 /**
  * Splits a heading into words that rise one after another out of a mask. Put it inside an
- * element with `split` (animates when a `.reveal` ancestor scrolls into view) or `split-now` (on load).
+ * element with `split` inside a `.reveal` ancestor.
  */
 export function SplitWords({ text }: { text: string }) {
   const words = text.split(" ");
@@ -70,7 +70,7 @@ export function PageHero({ eyebrow, title, lead, lang }: { eyebrow: string; titl
             </p>
           )}
           {!lang && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="split-now mt-4 max-w-3xl font-display text-[2.4rem] font-semibold leading-[1.1] sm:leading-[1.05] text-brand-950 sm:text-6xl"><SplitWords text={title} /></h1>
+          <h1 className="mt-4 max-w-3xl font-display text-[2.4rem] font-semibold leading-[1.1] sm:leading-[1.05] text-brand-950 sm:text-6xl"><SplitWords text={title} /></h1>
           <p className="mt-5 max-w-2xl text-base text-ink-soft sm:mt-6 sm:text-lg">{lead}</p>
         </div>
       </div>

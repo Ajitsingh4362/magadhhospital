@@ -55,15 +55,15 @@ export const ui = {
     visitTitle: { en: "Find us opposite Sadar Hospital", hi: "सदर अस्पताल के सामने हमें खोजें" },
     ctaTitle: { en: "Need a doctor today?", hi: "आज ही डॉक्टर से मिलना है?" },
     ctaText: {
-      en: "Book in a minute on WhatsApp, or call us. In an emergency, call the helpline.",
-      hi: "व्हाट्सऐप पर एक मिनट में बुक करें या कॉल करें। इमरजेंसी में हेल्पलाइन पर कॉल करें।",
+      en: "Book online in a minute, or call us. In an emergency, call the helpline.",
+      hi: "ऑनलाइन एक मिनट में बुक करें या कॉल करें। इमरजेंसी में हेल्पलाइन पर कॉल करें।",
     },
   },
   form: {
     title: { en: "Book an appointment", hi: "अपॉइंटमेंट बुक करें" },
     note: {
-      en: "Your request opens in WhatsApp with all details filled in. Our team confirms your time shortly.",
-      hi: "आपका अनुरोध सारी जानकारी के साथ व्हाट्सऐप में खुलेगा। हमारी टीम जल्द ही समय की पुष्टि करेगी।",
+      en: "Your request reaches the hospital directly. Our team will call you to confirm the time.",
+      hi: "आपका अनुरोध सीधे अस्पताल तक पहुँचेगा। हमारी टीम कॉल करके समय की पुष्टि करेगी।",
     },
     name: { en: "Patient name", hi: "मरीज़ का नाम" },
     phone: { en: "Mobile number", hi: "मोबाइल नंबर" },
@@ -71,8 +71,10 @@ export const ui = {
     servicePlaceholder: { en: "Select a department", hi: "विभाग चुनें" },
     date: { en: "Preferred date", hi: "पसंदीदा तारीख" },
     message: { en: "Problem / message (optional)", hi: "समस्या / संदेश (वैकल्पिक)" },
-    submit: { en: "Send on WhatsApp", hi: "व्हाट्सऐप पर भेजें" },
-    sent: { en: "WhatsApp opened. Please press send there.", hi: "व्हाट्सऐप खुल गया, वहाँ भेजें दबाएँ।" },
+    submit: { en: "Book appointment", hi: "अपॉइंटमेंट बुक करें" },
+    sending: { en: "Sending…", hi: "भेजा जा रहा है…" },
+    sent: { en: "Request received. The hospital will call you shortly to confirm.", hi: "अनुरोध मिल गया। अस्पताल जल्द ही कॉल करके पुष्टि करेगा।" },
+    failed: { en: "Could not send the request. Please call", hi: "अनुरोध नहीं भेजा जा सका। कृपया कॉल करें" },
     invalidPhone: { en: "Enter a valid 10-digit mobile number", hi: "सही 10 अंकों का मोबाइल नंबर डालें" },
   },
   footer: {

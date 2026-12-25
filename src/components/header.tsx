@@ -57,7 +57,7 @@ export function Header({ lang }: { lang: Locale }) {
   return (
     <header className={`sticky top-0 z-40 px-3 pt-3 transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] sm:px-4 ${tucked && !open ? "-translate-y-[130%]" : ""}`}>
       <div
-        className={`mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full bg-white/85 py-2 pl-3 pr-2 ring-1 ring-ink/[0.06] backdrop-blur-xl transition-shadow duration-300 sm:pl-4 ${
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-4 rounded-full bg-white/95 py-2 pl-3 pr-2 ring-1 ring-ink/[0.06] backdrop-blur-xl transition-shadow duration-300 sm:pl-4 ${
           scrolled ? "shadow-[0_18px_40px_-18px_rgba(15,37,87,0.35)]" : ""
         }`}
       >
@@ -98,7 +98,8 @@ export function Header({ lang }: { lang: Locale }) {
             className="flex size-10 items-center justify-center rounded-full text-sm font-semibold text-ink-soft ring-1 ring-ink/10 hover:text-brand-800 hover:ring-brand-700"
             aria-label={lang === "hi" ? "Switch to English" : "हिंदी में देखें"}
           >
-            {lang === "hi" ? "EN" : "हिं"}
+            {/* System font: saves English visitors the 120 KB Hindi font */}
+            {lang === "hi" ? "EN" : <span style={{ fontFamily: "system-ui, sans-serif" }}>हिं</span>}
           </Link>
           {hasPortal && (
             <Link
@@ -122,9 +123,10 @@ export function Header({ lang }: { lang: Locale }) {
           </a>
           <Link
             href={`/${lang}/contact#book`}
-            className="hidden rounded-full bg-brand-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-900 sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full bg-brand-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-900 sm:inline-flex"
           >
-            {ui.book[lang]}
+            {/* Short English label: the header is full at every desktop width */}
+            {lang === "en" ? "Book Now" : ui.book[lang]}
           </Link>
           <button
             onClick={() => setOpen((v) => !v)}

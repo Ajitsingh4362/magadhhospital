@@ -48,7 +48,7 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
 
       {/* Invitation to visit */}
       <section className="mx-auto max-w-7xl px-5 pb-20 sm:pb-24">
-        <div className="reveal grain relative overflow-hidden rounded-[2rem] bg-brand-950 p-7 text-white sm:rounded-[2.5rem] sm:p-12">
+        <div className="reveal relative overflow-hidden rounded-[2rem] bg-brand-950 p-7 text-white sm:rounded-[2.5rem] sm:p-12">
           <div className="grid-lines grid-lines-light absolute inset-0" aria-hidden />
           <div className="aurora-a absolute -right-20 -top-20 size-80 rounded-full bg-accent-500/20 blur-3xl" aria-hidden />
           <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">

@@ -25,7 +25,7 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px 10% 0px" },
     );
     const zones = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.target.classList.toggle("paused", !e.isIntersecting)),
@@ -142,24 +142,17 @@ export function RevealObserver() {
   return null;
 }
 
-/** Thin bar at the top of the window showing how far the page has been read; also drives parallax. */
+/** Thin bar at the top of the window showing how far the page has been read. */
 export function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const layers = reduce ? [] : Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
     let raf = 0;
     const update = () => {
       raf = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
-      for (const el of layers) {
-        const r = el.parentElement!.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > window.innerHeight) continue;
-        el.style.transform = `translate3d(0, ${(r.top - window.innerHeight / 2) * Number(el.dataset.parallax)}px, 0) scale(1.12)`;
-      }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();

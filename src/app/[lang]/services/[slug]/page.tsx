@@ -45,7 +45,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
                 <ServiceIcon name={s.icon} className="relative size-10" />
               </span>
               <div>
-                <h1 className="split-now font-display text-5xl font-semibold leading-tight text-brand-950 sm:text-6xl"><SplitWords text={s.title[lang]} /></h1>
+                <h1 className="font-display text-5xl font-semibold leading-tight text-brand-950 sm:text-6xl"><SplitWords text={s.title[lang]} /></h1>
                 <p className="mt-3 text-lg text-ink-soft">{s.short[lang]}</p>
               </div>
             </div>

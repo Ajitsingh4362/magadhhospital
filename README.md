@@ -19,8 +19,8 @@ All hospital text, departments, doctors, phone numbers and gallery live in `src/
 - Illustrations and photos were generated in Figma ("Magadh Hospital — website images").
 
 ## Appointment form
-Opens WhatsApp with the details filled in, and posts to `/api/appointment`, which saves the
-request to the clinic database (Admin -> Appointments).
+Posts to `/api/appointment`, which saves the request to the clinic database
+(Admin -> Appointments). WhatsApp does not open.
 To also receive an email, set in Vercel → Settings → Environment Variables:
 
 | Variable | Example |
@@ -54,7 +54,7 @@ serve several clinics, and Row Level Security keeps each clinic's data separate.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publishable / anon key |
 | `NEXT_PUBLIC_TENANT_SLUG` | `magadh` |
 
-Without these the website works as before (WhatsApp booking only) and the Patient Login link is hidden.
+Without these, booking asks the visitor to call instead, and the Patient Login link is hidden.
 
 Automatic WhatsApp messages need SRK's separate `whatsapp-notifier` service, which is not part of this repo.
 

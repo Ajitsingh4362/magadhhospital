@@ -16,7 +16,7 @@ export async function Footer({ lang }: { lang: Locale }) {
     <footer className="px-3 pb-24 pt-10 sm:px-4 md:pb-3">
       <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-white ring-1 ring-ink/[0.06] sm:rounded-[2.5rem]">
         {/* Booking strip */}
-        <div className="grain relative overflow-hidden bg-brand-900 px-6 py-10 text-white sm:px-12">
+        <div className="relative overflow-hidden bg-brand-900 px-6 py-10 text-white sm:px-12">
           <div className="grid-lines grid-lines-light absolute inset-0" aria-hidden />
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
