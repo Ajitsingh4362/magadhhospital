@@ -1,0 +1,56 @@
+/* The patient's token page and the waiting hall screen */
+.q-token { min-height: 100dvh; max-width: 520px; margin: 0 auto; padding-bottom: 24px; background: #f2f5fb; color: #14213d; font-family: var(--font-body); }
+.q-token > header { height: 64px; padding: 0 18px; display: flex; align-items: center; gap: 11px; background: #0f2557; color: #fff; }
+.q-token > header img { width: 40px; height: 40px; padding: 4px; border-radius: 11px; background: #fff; object-fit: contain; }
+.q-token > header b { flex: 1; font-size: 18px; }
+.q-token > header button { min-height: 40px; padding: 0 13px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 13px; background: none; color: #fff; font: 600 14px var(--font-body); cursor: pointer; }
+.q-plain { padding: 60px 28px; text-align: center; font-size: 17px; line-height: 1.6; }
+.q-hero { padding: 16px 18px 28px; border-radius: 0 0 34px 34px; background: linear-gradient(#0f2557, #1b4fb8); color: #fff; text-align: center; }
+.q-hero.turn { background: linear-gradient(#0f2557, #12803f 45%); }
+.q-hero small { font-size: 18px; color: #dbe5f9; }
+.q-hero > strong { display: block; font-size: 138px; line-height: 1.08; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.q-live { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 8px; padding: 6px 20px; border-radius: 24px; background: #fff; color: #14213d; font-size: 17px; font-weight: 600; }
+.q-live b { font-size: 25px; line-height: 1.3; color: #a8450a; }
+.q-live i { width: 11px; height: 11px; border-radius: 50%; background: #12803f; box-shadow: 0 0 0 4px #c9ecd7; }
+.q-message { margin: 10px auto 0; max-width: 340px; font-size: 20px; line-height: 1.5; font-weight: 600; }
+.q-late { margin: 14px 16px 0; padding: 11px 15px; border-radius: 14px; background: #fff3d6; border: 1px solid #ecd08c; color: #5c3d00; font-size: 14.5px; font-weight: 600; text-align: center; }
+.q-card { margin: 14px 16px 0; padding: 16px; border: 1px solid #dfe6f0; border-radius: 22px; background: #fff; }
+.q-card h1 { font: 500 18px/1.4 var(--font-body); text-align: center; }
+.q-steps { display: flex; justify-content: center; gap: 7px; margin: 13px 0 10px; }
+.q-steps span { flex: 1; min-width: 0; max-width: 64px; height: 50px; margin-bottom: 22px; border-radius: 14px; background: #e6ecf6; color: #43506a; font-size: 20px; line-height: 50px; font-weight: 700; text-align: center; }
+.q-steps small { display: block; font-size: 13px; line-height: 22px; color: #14213d; }
+.q-steps .now { background: #c9560a; color: #fff; }
+.q-steps .me { background: #1b4fb8; color: #fff; }
+.q-steps .more { flex: 0 0 16px; background: none; }
+.q-card > p { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14px; color: #56627a; }
+.q-info > p { justify-content: flex-start; align-items: flex-start; font-size: 15px; line-height: 1.5; color: #33415c; }
+.q-info > p + p { margin-top: 8px; }
+.q-info svg { flex: none; margin-top: 2px; color: #1b4fb8; }
+.q-call { display: flex; align-items: center; justify-content: center; gap: 9px; height: 54px; margin: 14px 16px 0; border: 1px solid #cbd6e6; border-radius: 18px; background: #fff; color: #1b4fb8; font-size: 17px; font-weight: 700; }
+
+/* Sizes follow the screen, so it fills a TV, a computer or a tablet */
+.q-tv { --u: min(1vw, 1.78vh); position: fixed; inset: 0; display: flex; flex-direction: column; background: #0f2557; color: #fff; font-family: var(--font-body); overflow: hidden; }
+.q-tv header { display: flex; align-items: center; gap: calc(1.6 * var(--u)); padding: calc(1.7 * var(--u)) calc(2.7 * var(--u)); }
+.q-tv header img { width: calc(5.6 * var(--u)); height: calc(5.6 * var(--u)); padding: calc(0.6 * var(--u)); border-radius: calc(1.4 * var(--u)); background: #fff; object-fit: contain; }
+.q-tv header div { flex: 1; }
+.q-tv header b { display: block; font-size: calc(2.6 * var(--u)); line-height: 1.3; }
+.q-tv header span { font-size: calc(1.5 * var(--u)); color: #cfdaf0; }
+.q-tv time { font-size: calc(2.8 * var(--u)); font-weight: 700; }
+.q-tv-body { flex: 1; min-height: 0; display: flex; gap: calc(1.6 * var(--u)); padding: 0 calc(2.7 * var(--u)); }
+.q-tv-body > * { display: flex; flex-direction: column; min-width: 0; padding: calc(1.6 * var(--u)); border-radius: calc(2.2 * var(--u)); text-align: center; }
+.q-tv-body section { flex: 1.35; background: #fff; }
+.q-tv-body aside { flex: 1; background: rgba(255, 255, 255, 0.12); }
+.q-tv-body small { font-size: calc(2.3 * var(--u)); font-weight: 600; }
+.q-tv-body section small { color: #33415c; }
+.q-tv-body strong { flex: 1; display: grid; place-items: center; min-height: 0; font-size: calc(27 * var(--u)); line-height: 1; font-weight: 700; color: #c9560a; font-variant-numeric: tabular-nums; animation: q-pop 0.9s ease-out 2; }
+.q-tv-body strong.long { font-size: calc(21 * var(--u)); }
+.q-tv-body aside div { flex: 1; display: flex; align-items: center; justify-content: space-around; font-size: calc(8 * var(--u)); line-height: 1; font-variant-numeric: tabular-nums; }
+.q-tv-body aside p { padding-top: calc(1 * var(--u)); border-top: 1px solid rgba(255, 255, 255, 0.25); font-size: calc(1.8 * var(--u)); }
+.q-tv footer { padding: calc(1.4 * var(--u)) calc(2.7 * var(--u)) calc(1.7 * var(--u)); text-align: center; font-size: calc(1.8 * var(--u)); line-height: 1.5; }
+.q-tv-start { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); min-height: 56px; padding: 0 28px; border: 0; border-radius: 28px; background: #c9560a; color: #fff; font: 700 18px var(--font-body); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); cursor: pointer; }
+@keyframes q-pop { 0% { transform: scale(0.8); opacity: 0.3; } 60%, 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .q-tv-body strong { animation: none; } }
+@media (orientation: portrait) {
+  .q-tv { --u: min(1.7vw, 1.1vh); }
+  .q-tv-body { flex-direction: column; }
+}

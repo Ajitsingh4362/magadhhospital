@@ -12,6 +12,7 @@ import { useTenant } from '../lib/tenant'
 import { isoDate } from '../lib/dates'
 import { hasNotifier, notifierUrl } from '../lib/whatsapp'
 import { alertStatus } from '../lib/alerts'
+import { useTokens } from '../lib/opd'
 
 async function loadToday() {
   const today = isoDate()
@@ -43,6 +44,9 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
   const [today, setToday] = useCachedState('m-home-today', null)
   const [whatsapp, setWhatsapp] = useCachedState('m-home-whatsapp', '')
   const [alerts, setAlerts] = useState('')
+  const opd = useTokens(20000)
+  const running = opd.tokens.find((t) => t.status === 'now')
+  const waiting = opd.tokens.filter((t) => t.status === 'waiting').length
 
   useEffect(() => {
     let open = true
@@ -79,6 +83,14 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
         <p><b>{today ? today.pending : '–'}</b>To confirm</p>
         <p><b>{today ? `₹${today.income.toLocaleString('en-IN')}` : '–'}</b>Income today</p>
       </div>
+
+      {opd.state === 'ok' && (
+        <Link to="tokens" className="tk-bar">
+          <strong>{running ? running.number : '–'}</strong>
+          <span><b>OPD tokens</b>{running ? `Now running ${running.number} · ${waiting} waiting` : waiting ? `Not running · ${waiting} waiting` : 'Nobody is waiting'}</span>
+          <ChevronRight size={22} />
+        </Link>
+      )}
 
       {['off', 'install', 'blocked'].includes(alerts) && (
         <Link to="alerts" className="m-alertbar"><BellRing size={22} /><span><b>Turn on appointment alerts</b>Get a notification with sound</span><ChevronRight size={20} /></Link>

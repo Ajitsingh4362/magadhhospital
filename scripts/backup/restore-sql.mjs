@@ -24,7 +24,7 @@ if (flag) {
   for (const t of Object.keys(tables)) {
     tables[t] = t === 'patients' ? [patient]
       : t === 'patient_invoice_payments' ? tables[t].filter((p) => invoices.has(p.invoice_id))
-        : t.startsWith('patient_') || t === 'appointments' ? tables[t].filter((r) => r.patient_id === patient.id) : []
+        : t.startsWith('patient_') || t === 'appointments' || t === 'opd_tokens' ? tables[t].filter((r) => r.patient_id === patient.id) : []
   }
 }
 

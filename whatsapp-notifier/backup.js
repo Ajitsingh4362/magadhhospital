@@ -16,7 +16,7 @@ const BUCKET = 'patient-documents'
 // round, so a record added meanwhile can't be missing its parent.
 const TABLES = [
   'tenants', 'doctors', 'patients', 'patient_medical_history', 'patient_consultations', 'patient_invoices',
-  'patient_invoice_payments', 'patient_documents', 'patient_notes', 'appointments', 'old_patients',
+  'patient_invoice_payments', 'patient_documents', 'patient_notes', 'appointments', 'opd_tokens', 'old_patients',
   'prescription_templates', 'admin_notes', 'testimonials', 'faqs', 'gallery_categories', 'gallery',
   'blog_categories', 'blog_posts', 'popup_settings',
 ]
@@ -41,6 +41,7 @@ function createBackup({ supabase, db, tenantId, ensureSignedIn, claimNotificatio
       let query = supabase.from(table).select('*').order('id').limit(PAGE)
       if (rows.length) query = query.gt('id', rows[rows.length - 1].id)
       const { data, error } = await query
+      if (table === 'opd_tokens' && ['42P01', 'PGRST205'].includes(error?.code)) return [] // database step not run yet
       if (error) throw new Error(`${table}: ${error.message}`)
       rows.push(...data)
       if (data.length < PAGE) return rows

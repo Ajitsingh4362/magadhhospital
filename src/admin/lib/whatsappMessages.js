@@ -61,8 +61,16 @@ const ITEM_HI = {
 
 const money = n => `₹${Number(n || 0).toLocaleString('en-IN')}`
 
+// The patient's own page: their number and the one running now
+const tokenLines = token => [
+  `🎟️ *आपका टोकन नंबर: ${token.number}*`,
+  'अभी कौन सा नंबर चल रहा है, यहाँ देखें:',
+  `${clinicSite()}/token/${token.code}`,
+]
+
 // ─── Appointment confirmed (dashboard, Appointments page, Calendar) ───
 // appt.doctor (optional): { name, name_hi } of the doctor the visit is with
+// appt.token (optional): { number, code } the OPD token for that day
 export function appointmentConfirmationMsg(appt) {
   const lines = [
     `नमस्ते ${appt.name} जी,`,
@@ -74,9 +82,29 @@ export function appointmentConfirmationMsg(appt) {
   lines.push(`📅 तारीख: ${appt.preferred_date ? hiDate(appt.preferred_date) : 'अस्पताल द्वारा शीघ्र बताई जाएगी'}`)
   if (appt.preferred_time) lines.push(`⏰ समय: ${hiTime(appt.preferred_time)}`)
   if (appt.doctor) lines.push(`👨‍⚕️ डॉक्टर: ${doctorHi(appt.doctor)}`)
+  if (appt.token) lines.push('', ...tokenLines(appt.token))
   lines.push('')
   lines.push('कृपया निर्धारित समय से 10 मिनट पहले पहुँचें। समय में किसी भी बदलाव के लिए इसी नंबर पर संदेश भेजें।')
   return lines.join('\n') + signature() + footer()
+}
+
+// ─── OPD token given at the reception ───
+export function opdTokenMsg({ name, number, code }) {
+  const text = [
+    `नमस्ते ${name} जी,`,
+    '',
+    `${clinicNameHi()} में आज की ओपीडी के लिए आपका टोकन बना दिया गया है।`,
+    '',
+    ...tokenLines({ number, code }),
+    '',
+    'कृपया अपना नंबर आने से पहले हॉस्पिटल में मौजूद रहें।',
+  ].join('\n')
+  return text + signature()
+}
+
+// ─── OPD: only one or two patients are left before this one ───
+export function opdNearMsg({ number, now }) {
+  return `आपका नंबर आने वाला है। अभी *${now}* नंबर चल रहा है, आपका नंबर *${number}* है।\n\nकृपया हॉस्पिटल में मौजूद रहें।` + signature()
 }
 
 function loginBlock(patientCode, password) {

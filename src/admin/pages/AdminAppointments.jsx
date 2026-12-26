@@ -4,9 +4,9 @@ import { supabase } from '../lib/supabase'
 import { fetchPatientIndex } from '../lib/patientIndex'
 import { hasCached, useCachedState } from '../lib/pageCache'
 import { useShowMore } from '../lib/useShowMore'
-import { sendWhatsApp } from '../lib/whatsapp'
 import { useTenant } from '../lib/tenant'
-import { appointmentConfirmationMsg } from '../lib/whatsappMessages'
+import { isoDate } from '../lib/dates'
+import { confirmBooking, unconfirmBooking } from '../lib/opd'
 import { useIsMobile } from '../mobile/useIsMobile'
 
 const TABS = ['all', 'pending', 'confirmed', 'cancelled']
@@ -28,6 +28,7 @@ export default function AdminAppointments() {
   const { doctors } = useTenant()
   const isMobile = useIsMobile()
   const [appts, setAppts] = useCachedState('appointments', [])
+  const [numbers, setNumbers] = useCachedState('appointments-tokens', {}) // booking -> its OPD token, from today on
   const [tab, setTab] = useState('all')
   const [loading, setLoading] = useState(() => !hasCached('appointments'))
   const [patients, setPatients] = useCachedState('appointments-patients', [])
@@ -54,28 +55,31 @@ export default function AdminAppointments() {
   }, [])
 
   async function fetchAppts() {
-    const [{ data }, pts] = await Promise.all([
+    const [{ data }, pts, given] = await Promise.all([
       supabase.from('appointments').select('*').order('created_at', { ascending: false }),
       fetchPatientIndex(),
+      supabase.from('opd_tokens').select('appointment_id, number').gte('day', isoDate()).neq('status', 'cancelled'),
     ])
     setAppts(data || [])
+    if (given.data) setNumbers(Object.fromEntries(given.data.filter(t => t.appointment_id).map(t => [t.appointment_id, t.number])))
     setPatients(pts)
     setLoading(false)
     setFresh(true)
   }
 
   async function updateStatus(appt, status) {
-    // Sent automatically only when the clinic has a WhatsApp service.
-    const sent = status === 'confirmed' ? confirmWhatsApp(appt) : null
-    await supabase.from('appointments').update({ status }).eq('id', appt.id)
-    setAppts(prev => prev.map(a => a.id === appt.id ? { ...a, status } : a))
-    await sent
-  }
-
-  async function confirmWhatsApp(appt) {
-      const msg = appointmentConfirmationMsg({ ...appt, doctor: doctors.find(d => d.id === appt.doctor_id) })
-      const res = await sendWhatsApp({ number: appt.phone, message: msg, type: 'appointment_confirmation', name: appt.name, appointment_id: appt.id })
-      if (!res.ok) alert('Appointment confirmed, but the WhatsApp message failed:\n\n' + res.error)
+    try {
+      let done = null
+      if (status === 'confirmed') done = await confirmBooking(appt, doctors.find(d => d.id === appt.doctor_id))
+      else await unconfirmBooking(appt.id, status)
+      setAppts(prev => prev.map(a => a.id === appt.id ? { ...a, status } : a))
+      setNumbers(prev => ({ ...prev, [appt.id]: done?.token?.number }))
+      // Sent automatically only when the clinic has a WhatsApp service.
+      const res = await done?.sent
+      if (res && !res.ok) alert('Appointment confirmed, but the WhatsApp message failed:\n\n' + res.error)
+    } catch (err) {
+      alert('This was not saved:\n\n' + err.message)
+    }
   }
 
   async function updateNotes(id, notes) {
@@ -137,6 +141,7 @@ export default function AdminAppointments() {
                 <div className="admin-appt-top">
                   <p className="admin-appt-name">{a.name}</p>
                   <span className={`admin-badge admin-badge-${a.status}`}>{a.status}</span>
+                  {numbers[a.id] && <span className="admin-badge tk-badge">Token {numbers[a.id]}</span>}
                   {isPortal(a) && (
                     <span className="admin-badge" style={{ background: 'rgba(122,35,49,0.1)', color: 'var(--maroon)' }}>Patient Dashboard</span>
                   )}

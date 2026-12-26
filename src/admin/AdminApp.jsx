@@ -11,7 +11,8 @@ import { fetchPatientIndex } from './lib/patientIndex'
 import { smallImage } from './lib/smallImage'
 import { presets } from './lib/presets'
 import { sendWhatsApp, waLink } from './lib/whatsapp'
-import { appointmentConfirmationMsg, followUpManualMsg } from './lib/whatsappMessages'
+import { followUpManualMsg } from './lib/whatsappMessages'
+import { confirmBooking } from './lib/opd'
 import { prepareTune, refreshAlerts, ringFor, silenceAlerts } from './lib/alerts'
 import { isStandalone as openedAsApp } from './lib/standalone'
 import NetBanner from './components/NetBanner'
@@ -41,6 +42,8 @@ const AdminWhatsApp = lazyWithRetry(() => import('./pages/AdminWhatsApp'))
 const AdminDoctors = lazyWithRetry(() => import('./pages/AdminDoctors'))
 const AdminAlerts = lazyWithRetry(() => import('./pages/AdminAlerts'))
 const AdminBackup = lazyWithRetry(() => import('./pages/AdminBackup'))
+const AdminTokens = lazyWithRetry(() => import('./pages/AdminTokens'))
+const AdminGiveToken = lazyWithRetry(() => import('./pages/AdminGiveToken'))
 const AdminClinicSettings = lazyWithRetry(() => import('./pages/AdminClinicSettings'))
 
 // Download the opened section's code right away, alongside the login check,
@@ -50,7 +53,7 @@ const PAGES = {
   'old-patients': AdminOldPatients, templates: AdminPrescriptionTemplates, doctors: AdminDoctors,
   testimonials: AdminTestimonials, posts: AdminBlogList, gallery: AdminGallery, faq: AdminFAQ,
   clinic: AdminClinicSettings, settings: AdminSettings, notes: AdminNotes, whatsapp: AdminWhatsApp,
-  alerts: AdminAlerts, backup: AdminBackup,
+  alerts: AdminAlerts, backup: AdminBackup, tokens: AdminTokens,
 }
 const [, , section, sub] = window.location.pathname.split('/')
 ;(section === 'patients' && sub ? AdminPatientProfile : section ? PAGES[section] : isMobileNow() ? MobileHome : AdminAnalytics)?.preload?.()
@@ -61,6 +64,7 @@ function usePreloadPages() {
     if (navigator.connection?.saveData) return
     const t = setTimeout(() => {
       AdminPatientProfile.preload()
+      AdminGiveToken.preload()
       if (isMobileNow()) MobileHome.preload()
       Object.values(PAGES).forEach(p => p.preload())
     }, 2500)
@@ -213,10 +217,7 @@ function AdminHeader({ isMobile }) {
     // Remove from the list right away
     setPending(prev => prev.filter(a => a.id !== appt.id))
     try {
-      const message = appointmentConfirmationMsg({ ...appt, doctor: doctorById(appt.doctor_id) })
-      const sent = sendWhatsApp({ number: appt.phone, message, type: 'appointment_confirmation', name: appt.name, appointment_id: appt.id })
-      const { error: updateErr } = await supabase.from('appointments').update({ status: 'confirmed' }).eq('id', appt.id)
-      if (updateErr) throw new Error('Database update failed: ' + updateErr.message)
+      const { sent } = await confirmBooking(appt, doctorById(appt.doctor_id))
       const res = await sent
       if (!res.ok) throw new Error(res.error)
     } catch (err) {
@@ -443,6 +444,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
         { to: '/admin/patients/new', label: 'Add Patient', icon: '➕' },
         { to: '/admin/old-patients', label: 'Old Patients', icon: '🗂️' },
         { to: '/admin/appointments', label: 'Appointments', icon: '📋' },
+        { to: '/admin/tokens', label: 'OPD Tokens', icon: '🎟️' },
         { to: '/admin/templates', label: 'Rx Templates', icon: '💊' },
         { to: '/admin/doctors', label: 'Doctors', icon: '👨‍⚕️' },
       ],
@@ -543,6 +545,8 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <Route path="whatsapp" element={<AdminWhatsApp />} />
           <Route path="alerts" element={<AdminAlerts />} />
           <Route path="backup" element={<AdminBackup />} />
+          <Route path="tokens" element={<AdminTokens />} />
+          <Route path="tokens/new" element={<AdminGiveToken />} />
           <Route path="devices" element={<AdminDevices />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>

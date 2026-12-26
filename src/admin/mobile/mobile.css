@@ -61,7 +61,10 @@
 .m-dock a { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; line-height: 1.2; font-weight: 700; color: #56627a; }
 .m-dock a.on { color: #1b4fb8; }
 .m-dock .m-dock-plus, .m-dock .m-dock-plus.on { flex: none; width: 56px; height: 56px; margin: 0 4px; border-radius: 20px; background: #c9560a; color: #fff; }
-/* Out of the way of the keyboard while typing */
+/* Out of the way of the keyboard while typing. It comes back a moment later, so
+   the tap that ends the typing reaches the button below it and not the dock. */
+.m-dock { animation: m-dock-in 0.3s step-end; }
+@keyframes m-dock-in { from { visibility: hidden; } }
 .m-shell:has(.admin-main input:not([type=checkbox], [type=file], [type=date]):focus, .admin-main textarea:focus) .m-dock { display: none; }
 .m-shell .admin-toast-popup { left: 12px !important; right: 12px !important; bottom: 96px !important; max-width: none !important; }
 

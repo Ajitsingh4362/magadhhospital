@@ -4,10 +4,9 @@ import { supabase } from '../lib/supabase'
 import { useIsMobile } from '../mobile/useIsMobile'
 import MobileMonth from '../mobile/MobileMonth'
 import { hasCached, useCachedState } from '../lib/pageCache'
-import { sendWhatsApp } from '../lib/whatsapp'
+import { confirmBooking, unconfirmBooking } from '../lib/opd'
 import { useTenant } from '../lib/tenant'
 import { presets } from '../lib/presets'
-import { appointmentConfirmationMsg } from '../lib/whatsappMessages'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -129,19 +128,18 @@ export default function AdminCalendar() {
 
   async function updateStatus(id, status) {
     // Same message as the Appointments page; sent only with a WhatsApp service.
-    let sent = null
-    if (status === 'confirmed') {
-      const appt = appts.find(a => a.id === id)
-      if (appt && appt.phone) {
-        const msg = appointmentConfirmationMsg({ ...appt, doctor: doctors.find(d => d.id === appt.doctor_id) })
-        sent = sendWhatsApp({ number: appt.phone, message: msg, type: 'appointment_confirmation', name: appt.name, appointment_id: appt.id })
-      }
+    const appt = appts.find(a => a.id === id)
+    try {
+      let done = null
+      if (status === 'confirmed' && appt) done = await confirmBooking(appt, doctors.find(d => d.id === appt.doctor_id))
+      else await unconfirmBooking(id, status)
+      setAppts(prev => prev.map(a => a.id === id ? { ...a, status } : a))
+      setSelected(prev => prev?.id === id ? { ...prev, status } : prev)
+      const res = await done?.sent
+      if (res && !res.ok) alert('Appointment confirmed, but the WhatsApp message failed:\n\n' + res.error)
+    } catch (err) {
+      alert('This was not saved:\n\n' + err.message)
     }
-    await supabase.from('appointments').update({ status }).eq('id', id)
-    setAppts(prev => prev.map(a => a.id === id ? { ...a, status } : a))
-    setSelected(prev => prev?.id === id ? { ...prev, status } : prev)
-    const res = await sent
-    if (res && !res.ok) alert('Appointment confirmed, but the WhatsApp message failed:\n\n' + res.error)
   }
 
   // --- MONTH VIEW ---

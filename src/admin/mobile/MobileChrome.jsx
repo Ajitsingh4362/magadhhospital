@@ -9,7 +9,7 @@ const TITLES = {
   analytics: 'Analytics', calendar: 'Calendar', patients: 'Patients', 'old-patients': 'Old Patients',
   appointments: 'Appointments', templates: 'Rx Templates', doctors: 'Doctors', testimonials: 'Testimonials',
   posts: 'Blog Posts', gallery: 'Gallery', faq: 'FAQ', clinic: 'Clinic Settings', settings: 'Popup Settings',
-  notes: 'My Notes', whatsapp: 'WhatsApp', devices: 'Devices', alerts: 'Alerts', backup: 'Backup',
+  notes: 'My Notes', whatsapp: 'WhatsApp', devices: 'Devices', alerts: 'Alerts', backup: 'Backup', tokens: 'OPD Tokens',
 }
 
 // Parts of a patient's profile, opened with ?view=... so the phone's own back
@@ -28,6 +28,7 @@ function pageInfo({ pathname, search }) {
     const view = PROFILE_VIEWS[new URLSearchParams(search).get('view')]
     return view ? { title: view, parent: pathname } : { title: 'Patient', parent: '/admin/patients' }
   }
+  if (section === 'tokens' && sub) return { title: 'Give Token', parent: '/admin/tokens' }
   if (section === 'posts' && sub) return { title: 'Blog Post', parent: '/admin/posts' }
   if (section === 'analytics' && new URLSearchParams(search).has('list')) return { title: 'Amounts', parent: pathname }
   return { title: TITLES[section] || 'Admin', parent: '/admin' }
