@@ -1,9 +1,9 @@
 // Phone home screen: today's numbers, four large icons for everyday work and a
 // small icon for every other section.
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Archive, CalendarCheck, CalendarDays, ChartColumn, CircleQuestionMark, Download, Globe, Hospital, Image as ImageIcon,
+  Archive, BellRing, CalendarCheck, ChevronRight, CalendarDays, ChartColumn, CircleQuestionMark, Download, Globe, Hospital, Image as ImageIcon,
   LogOut, Megaphone, MessageCircle, MonitorSmartphone, Newspaper, NotebookPen, Pill, Star, Stethoscope, UserPlus, Users,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -11,6 +11,7 @@ import { useCachedState } from '../lib/pageCache'
 import { useTenant } from '../lib/tenant'
 import { isoDate } from '../lib/dates'
 import { hasNotifier, notifierUrl } from '../lib/whatsapp'
+import { alertStatus } from '../lib/alerts'
 
 async function loadToday() {
   const today = isoDate()
@@ -41,6 +42,7 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
   const { isAdmin } = useTenant()
   const [today, setToday] = useCachedState('m-home-today', null)
   const [whatsapp, setWhatsapp] = useCachedState('m-home-whatsapp', '')
+  const [alerts, setAlerts] = useState('')
 
   useEffect(() => {
     let open = true
@@ -48,10 +50,16 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
       if (document.visibilityState !== 'visible') return
       loadToday().then((t) => { if (open && t) setToday(t) })
       loadWhatsApp().then((s) => { if (open) setWhatsapp(s) })
+      alertStatus().then((s) => { if (open) setAlerts(s) }).catch(() => {})
     }
     refresh()
     document.addEventListener('visibilitychange', refresh)
-    return () => { open = false; document.removeEventListener('visibilitychange', refresh) }
+    window.addEventListener('new-appointment', refresh)
+    return () => {
+      open = false
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('new-appointment', refresh)
+    }
   }, [setToday, setWhatsapp])
 
   const big = (to, Icon, color, label, note, badge) => (
@@ -71,6 +79,10 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
         <p><b>{today ? today.pending : '–'}</b>To confirm</p>
         <p><b>{today ? `₹${today.income.toLocaleString('en-IN')}` : '–'}</b>Income today</p>
       </div>
+
+      {['off', 'install', 'blocked'].includes(alerts) && (
+        <Link to="alerts" className="m-alertbar"><BellRing size={22} /><span><b>Turn on appointment alerts</b>Get a notification with sound</span><ChevronRight size={20} /></Link>
+      )}
 
       <div className="m-bigs">
         {big('patients', Users, 'blue', 'Patients', 'Search and open')}
@@ -92,6 +104,7 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
         {small('faq', CircleQuestionMark, 'sky', 'FAQ')}
         {isAdmin && small('clinic', Hospital, 'blue', 'Clinic')}
         {small('settings', Megaphone, 'plum', 'Popup')}
+        {small('alerts', BellRing, 'red', 'Alerts')}
         {small('devices', MonitorSmartphone, 'slate', 'Devices')}
         <a href="/" target="_blank" rel="noreferrer" className="m-small">{face(Globe, 'slate', 'View Site')}</a>
         {canInstall && <button type="button" className="m-small" onClick={installApp}>{face(Download, 'slate', 'Install App')}</button>}

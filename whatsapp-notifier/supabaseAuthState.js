@@ -193,8 +193,9 @@ async function useSupabaseAuthState(supabase) {
       closed = true
       cache.clear()
       await Promise.race([writeChain, new Promise((r) => setTimeout(r, DB_TIMEOUT_MS + 2000))])
-      // Keep the saved WhatsApp Web version; delete only the session.
-      const { error } = await limited(supabase.from('whatsapp_auth').delete().neq('key', 'wa-web-version'))
+      // Keep the saved WhatsApp Web version and the appointment alerts
+      // (push.js); delete only the session.
+      const { error } = await limited(supabase.from('whatsapp_auth').delete().neq('key', 'wa-web-version').not('key', 'like', 'push-%'))
       if (error) throw new Error(`Could not clear the saved WhatsApp session: ${error.message}`)
     },
   }

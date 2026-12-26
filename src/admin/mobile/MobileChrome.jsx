@@ -9,7 +9,7 @@ const TITLES = {
   analytics: 'Analytics', calendar: 'Calendar', patients: 'Patients', 'old-patients': 'Old Patients',
   appointments: 'Appointments', templates: 'Rx Templates', doctors: 'Doctors', testimonials: 'Testimonials',
   posts: 'Blog Posts', gallery: 'Gallery', faq: 'FAQ', clinic: 'Clinic Settings', settings: 'Popup Settings',
-  notes: 'My Notes', whatsapp: 'WhatsApp', devices: 'Devices',
+  notes: 'My Notes', whatsapp: 'WhatsApp', devices: 'Devices', alerts: 'Alerts',
 }
 
 // Parts of a patient's profile, opened with ?view=... so the phone's own back

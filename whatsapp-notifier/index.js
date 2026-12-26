@@ -69,6 +69,7 @@ const cron = require('node-cron')
 const { createClient } = require('@supabase/supabase-js')
 const { useSupabaseAuthState } = require('./supabaseAuthState')
 const { tenantClient } = require('./tenantClient')
+const { createPush } = require('./push')
 
 const PORT = process.env.PORT || 3001
 // Footer on every automatic message — same as the admin panel's messages
@@ -1535,6 +1536,28 @@ async function requireAdminAuth(req, res, next) {
   next()
 }
 
+// Any login of this hospital (tenant_members), for the appointment alerts. The
+// question is asked with the caller's own token, so the database decides: a
+// wrong or expired token, or another hospital's admin, gets no rows.
+async function requireMember(req, res, next) {
+  const token = bearerToken(req)
+  if (!token) return res.status(401).json({ ok: false, error: 'Please log in to the admin panel again.' })
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/tenant_members?select=tenant_id&limit=1&tenant_id=eq.${TENANT_ID}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'x-tenant-id': TENANT_ID },
+      signal: AbortSignal.timeout(10000),
+    })
+    if (r.status === 401) return res.status(401).json({ ok: false, error: 'Please log in to the admin panel again.' })
+    const rows = r.ok ? await r.json() : null
+    if (!rows) return res.status(502).json({ ok: false, error: 'Could not check the login. Please try again.' })
+    if (!rows.length) return res.status(403).json({ ok: false, error: 'This login does not belong to the hospital.' })
+    next()
+  } catch (err) {
+    console.warn('Member check failed:', err?.message || err)
+    res.status(502).json({ ok: false, error: 'Could not check the login. Please try again.' })
+  }
+}
+
 // The four automatic /check-* endpoints below normally only run via the
 // in-process 9 AM cron. But Render's free tier spins this whole service
 // down after 15 min of no traffic — if that happens to be the case right
@@ -1569,6 +1592,17 @@ const notifyLimiter = rateLimit({
   legacyHeaders: false,
   message: { ok: false, error: 'Too many requests — please wait a minute and try again.' },
 })
+
+// "New appointment" notifications for the admin panel (push.js)
+const push = createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, website: WEBSITE })
+push.routes(app, {
+  requireMember,
+  limiter: rateLimit({
+    windowMs: 60 * 1000, max: 30, keyGenerator: (req) => req.headers['cf-connecting-ip'] || req.ip,
+    standardHeaders: true, legacyHeaders: false, message: { ok: false, error: 'Too many requests. Please wait a minute.' },
+  }),
+})
+push.start()
 
 const recentNotifies = new Map() // "number|message" -> time sent
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000

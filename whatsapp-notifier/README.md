@@ -5,6 +5,10 @@ appointment confirmations, prescriptions, bills, welcome messages, the website
 booking confirmation, and the scheduled ones (appointment reminder the day
 before, follow-up reminder, birthday wish, feedback, 7-day follow-up).
 
+It also sends the "new appointment" notifications to the phones and computers
+where an admin turned them on (admin panel -> Alerts, `push.js`). No extra
+settings: the signing keys are made on the first start and kept in Supabase.
+
 Copied from SRK City Hospital's notifier (`srk-city-Hospital/whatsapp-notifier`).
 Differences: it signs in to the database as its own user, which can see
 Magadh's rows only (both hospitals share one database), instead of using the

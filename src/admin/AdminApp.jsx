@@ -2,7 +2,7 @@
 // Admin panel shell: login, clinic (tenant) loading, sidebar, notification
 // bell and the routes of every admin section. Rendered only in the browser
 // (see src/app/admin/[[...slug]]/client.tsx), so it can use window freely.
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { supabase, isConfigured, TENANT_SLUG } from './lib/supabase'
 import { TenantProvider, useTenant, clearBootCache } from './lib/tenant'
@@ -12,6 +12,8 @@ import { smallImage } from './lib/smallImage'
 import { presets } from './lib/presets'
 import { sendWhatsApp, waLink } from './lib/whatsapp'
 import { appointmentConfirmationMsg, followUpManualMsg } from './lib/whatsappMessages'
+import { prepareTune, refreshAlerts, ringFor, silenceAlerts } from './lib/alerts'
+import { isStandalone as openedAsApp } from './lib/standalone'
 import lazyWithRetry from './lib/lazyWithRetry'
 import { isMobileNow, useIsMobile } from './mobile/useIsMobile'
 import { MobileDock, MobileTopBar, isHomePath } from './mobile/MobileChrome'
@@ -36,6 +38,7 @@ const AdminPrescriptionTemplates = lazyWithRetry(() => import('./pages/AdminPres
 const AdminFAQ = lazyWithRetry(() => import('./pages/AdminFAQ'))
 const AdminWhatsApp = lazyWithRetry(() => import('./pages/AdminWhatsApp'))
 const AdminDoctors = lazyWithRetry(() => import('./pages/AdminDoctors'))
+const AdminAlerts = lazyWithRetry(() => import('./pages/AdminAlerts'))
 const AdminClinicSettings = lazyWithRetry(() => import('./pages/AdminClinicSettings'))
 
 // Download the opened section's code right away, alongside the login check,
@@ -45,6 +48,7 @@ const PAGES = {
   'old-patients': AdminOldPatients, templates: AdminPrescriptionTemplates, doctors: AdminDoctors,
   testimonials: AdminTestimonials, posts: AdminBlogList, gallery: AdminGallery, faq: AdminFAQ,
   clinic: AdminClinicSettings, settings: AdminSettings, notes: AdminNotes, whatsapp: AdminWhatsApp,
+  alerts: AdminAlerts,
 }
 const [, , section, sub] = window.location.pathname.split('/')
 ;(section === 'patients' && sub ? AdminPatientProfile : section ? PAGES[section] : isMobileNow() ? MobileHome : AdminAnalytics)?.preload?.()
@@ -92,9 +96,7 @@ function AdminHeader({ isMobile }) {
     const channel = supabase
       .channel('admin-header-notif')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'appointments' }, (payload) => {
-        fetchPending(true)
-        setShowToast({ name: payload.new.name, service: payload.new.service || 'General Consultation', patient_id: payload.new.patient_id, phone: payload.new.phone })
-        setTimeout(() => setShowToast(null), 6000)
+        announce(payload.new)
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'appointments' }, () => {
         fetchPending()
@@ -105,8 +107,37 @@ function AdminHeader({ isMobile }) {
       .subscribe()
     const onFocus = () => fetchFollowUps()
     window.addEventListener('focus', onFocus)
-    return () => { supabase.removeChannel(channel); window.removeEventListener('focus', onFocus) }
+
+    // The same news as a push notification (public/admin-sw.js): it also comes
+    // when the live connection above was cut, as phones do in the background
+    const onWorker = async (e) => {
+      if (e.data?.type === 'open') navigate(e.data.url)
+      if (e.data?.type === 'alert') e.ports[0]?.postMessage(await (e.data.data.type === 'test' ? ringFor(e.data.data.id) : announce(e.data.data)))
+    }
+    navigator.serviceWorker?.addEventListener('message', onWorker)
+    const stopPreparing = prepareTune()
+    const refresh = setTimeout(refreshAlerts, 3000) // not in the way of the first page
+    return () => {
+      supabase.removeChannel(channel)
+      window.removeEventListener('focus', onFocus)
+      navigator.serviceWorker?.removeEventListener('message', onWorker)
+      stopPreparing()
+      clearTimeout(refresh)
+    }
   }, [])
+
+  // A new booking: tune, popup and bell, once each. Resolves to true if the tune plays.
+  const announced = useRef(new Set())
+  function announce(appt) {
+    if (!announced.current.has(appt.id)) {
+      announced.current.add(appt.id)
+      window.dispatchEvent(new Event('new-appointment')) // the phone home screen's numbers
+      fetchPending(true)
+      setShowToast({ id: appt.id, name: appt.name, service: appt.service || 'General Consultation', patient_id: appt.patient_id, phone: appt.phone })
+      setTimeout(() => setShowToast(null), 6000)
+    }
+    return ringFor(appt.id)
+  }
 
   // The patient list is only needed to label appointments
   async function fetchPending(needPatients = false) {
@@ -192,6 +223,8 @@ function AdminHeader({ isMobile }) {
     }
   }
 
+  // A push message has no phone number; the booking in the list has
+  const toastPatient = showToast && existingPatientFor(pending.find(a => a.id === showToast.id) || showToast)
   const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
   const total = pending.length + followUps.length
 
@@ -337,13 +370,13 @@ function AdminHeader({ isMobile }) {
       {/* Toast popup */}
       {showToast && (
         <div className="admin-toast-popup" style={{ position: 'fixed', bottom: '24px', right: '24px', background: 'var(--navy-800)', border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)', borderRadius: '4px', padding: '16px 20px', zIndex: 9999, boxShadow: '0 8px 32px rgba(7,15,28,0.35)', maxWidth: '320px', animation: 'popIn 0.3s ease' }}>
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: existingPatientFor(showToast) ? EXISTING_BLUE : 'var(--gold)', borderRadius: '4px 4px 0 0' }} />
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: toastPatient ? EXISTING_BLUE : 'var(--gold)', borderRadius: '4px 4px 0 0' }} />
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
             <span style={{ fontSize: '22px', flexShrink: 0 }}>{presets().emoji}</span>
             <div style={{ flex: 1 }}>
               <p style={{ fontFamily: 'var(--font-display)', fontSize: '0.95rem', fontWeight: 600, color: 'var(--gold-pale)', margin: '0 0 4px' }}>New Appointment!</p>
-              <p style={{ fontSize: '11px', fontWeight: 700, margin: '0 0 4px', fontFamily: 'var(--font-body)', color: existingPatientFor(showToast) ? '#8fb8e8' : 'var(--gold-light)' }}>
-                {existingPatientFor(showToast) ? `Existing patient · ${existingPatientFor(showToast).patient_code}` : 'New patient'}
+              <p style={{ fontSize: '11px', fontWeight: 700, margin: '0 0 4px', fontFamily: 'var(--font-body)', color: toastPatient ? '#8fb8e8' : 'var(--gold-light)' }}>
+                {toastPatient ? `Existing patient · ${toastPatient.patient_code}` : 'New patient'}
               </p>
               <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', fontFamily: 'var(--font-body)', margin: '0 0 10px', lineHeight: 1.5 }}>
                 <strong style={{ color: 'rgba(255,255,255,0.9)' }}>{showToast.name}</strong> — {showToast.service}
@@ -428,6 +461,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
         { to: '/admin/settings', label: 'Popup Settings', icon: '⚙️' },
         { to: '/admin/notes', label: 'My Notes', icon: '🗒️' },
         { to: '/admin/whatsapp', label: 'WhatsApp', icon: '💬' },
+        { to: '/admin/alerts', label: 'Alerts', icon: '🔔' },
         { to: '/admin/devices', label: 'Devices', icon: '🖥️' },
       ],
     },
@@ -504,6 +538,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <Route path="settings" element={<AdminSettings />} />
           <Route path="notes" element={<AdminNotes />} />
           <Route path="whatsapp" element={<AdminWhatsApp />} />
+          <Route path="alerts" element={<AdminAlerts />} />
           <Route path="devices" element={<AdminDevices />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
@@ -535,7 +570,7 @@ function Admin() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s)
       // Logged out here, remotely, or in another tab: forget what was loaded
-      if (event === 'SIGNED_OUT') { clearPageCache(); clearBootCache() }
+      if (event === 'SIGNED_OUT') { clearPageCache(); clearBootCache(); silenceAlerts().catch(() => {}) }
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -543,8 +578,7 @@ function Admin() {
   // PWA install: Android/Chrome gives its own prompt (beforeinstallprompt);
   // iOS has none, so we show manual instructions there.
   useEffect(() => {
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
-    setIsStandalone(standalone)
+    setIsStandalone(openedAsApp())
     const onBeforeInstall = (e) => { e.preventDefault(); setInstallPrompt(e) }
     window.addEventListener('beforeinstallprompt', onBeforeInstall)
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall)

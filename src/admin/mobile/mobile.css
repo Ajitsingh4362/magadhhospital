@@ -254,3 +254,11 @@
 .m-ticks span { flex: 1 1 0; width: 0; display: flex; justify-content: center; font-size: 12px; line-height: 1.3; color: #56627a; white-space: nowrap; }
 .m-values p { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid #e6ecf4; font-size: 14px; color: #33415c; }
 .m-values b { color: #14213d; font-variant-numeric: tabular-nums; }
+
+/* ---- Alerts ---- */
+.m-alertbar { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 11px 14px; border-radius: 18px; background: #fff; color: #14213d; }
+.m-alertbar span { flex: 1; font-size: 12.5px; line-height: 1.4; color: #56627a; }
+.m-alertbar b { display: block; font-size: 15px; color: #14213d; }
+.m-alertbar svg { flex: none; color: #bf5108; }
+.m-shell .alerts-card { border-radius: 20px; padding: 16px 17px; }
+.m-shell .alerts-card :is(button, a) { width: 100%; }
