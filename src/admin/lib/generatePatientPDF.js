@@ -1,228 +1,242 @@
-// Patient report, laid out like the clinic's printed prescription pad:
-//   page 1  = the latest visit (patient box, C/C, O/E, diagnosis, next
-//             appointment on the left, Rx on the right, advice, services)
-//   page 2+ = earlier visits and medical history, same header style.
-// BP and Sugar have no field in the admin panel yet, so they are printed as
-// blank lines for the doctor to fill in by pen.
-// Text is English only: jsPDF's built-in fonts can't shape Hindi (matras
-// and conjuncts would print broken).
+// Patient report on the hospital's own prescription pad.
+//   page 1  = the latest visit; free space is left blank to write on by pen
+//   page 2+ = the rest of a long prescription, medical history, earlier visits
+// The pad itself (Hindi heading, doctors, test list, notice) is one picture,
+// public/images/report-pad.png, made from scripts/report-pad/pad.html. Only the
+// patient's details are drawn here, so the positions below must match that page.
+// Wt, B.P and D/O-S/O-W/O have no field in the admin panel: left blank for the pen.
 
-import {
-  W, H, M, FOOT_TOP, INDIGO, TEAL, GOLD, INK, MUTED, LINE, WHITE, TINT,
-  fmtDate, loadJsPDF, loadLogo, drawer, drawHeader, drawFooter, drawPortalStrip, letterheadDoctors,
-} from './pdfLetterhead'
-import { presets } from './presets'
-import { getTenant } from './tenantStore'
+import { W, H, INK, MUTED, fmtDate, loadJsPDF, loadImage } from './pdfLetterhead'
+import { getTenant, clinicSite, portalLoginUrl } from './tenantStore'
+import { portalPassword } from './patientPortal'
 
-// Advice and services printed on the pad depend on the clinic type (lib/presets.js)
+const PAD_IMAGE = '/images/report-pad.png'
+const BLUE = [43, 47, 102]
+const RED = [181, 42, 47]
 
-// doctors: the clinic's doctors (the latest visit's doctor heads the letterhead)
+// The blank writing area of the pad (mm)
+const LEFT = 50
+const RIGHT = 196
+const TOP = 93
+const BOTTOM = 215
+
+// jsPDF's built-in fonts only know Western letters and can't join Hindi ones.
+// Any text outside that set is drawn by the browser and placed as a picture.
+const WESTERN = /^[\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]*$/
+const MM_PER_PT = 25.4 / 72
+const PX_PER_PT = 300 / 72
+const canvasFont = (style, size) =>
+  `${style === 'bold' ? '700 ' : ''}${size * PX_PER_PT}px "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif`
+
+function textTools(doc) {
+  const ctx = document.createElement('canvas').getContext('2d')
+
+  const width = (s, style, size) => {
+    if (WESTERN.test(s)) {
+      doc.setFont('helvetica', style); doc.setFontSize(size)
+      return doc.getTextWidth(s)
+    }
+    ctx.font = canvasFont(style, size)
+    return (ctx.measureText(s).width / PX_PER_PT) * MM_PER_PT
+  }
+
+  const put = (value, x, y, { color = INK, style = 'normal', size = 10 } = {}) => {
+    const s = String(value ?? '')
+    if (!s.trim()) return
+    if (WESTERN.test(s)) {
+      doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color)
+      doc.text(s, x, y)
+      return
+    }
+    const px = size * PX_PER_PT
+    const cv = document.createElement('canvas')
+    ctx.font = canvasFont(style, size)
+    cv.width = Math.ceil(ctx.measureText(s).width) + 4
+    cv.height = Math.ceil(px * 1.8)
+    const c = cv.getContext('2d')
+    c.font = canvasFont(style, size)
+    c.fillStyle = `rgb(${color.join(',')})`
+    c.fillText(s, 0, px * 1.2)
+    const mm = (n) => (n / PX_PER_PT) * MM_PER_PT
+    doc.addImage(cv.toDataURL('image/png'), 'PNG', x, y - mm(px * 1.2), mm(cv.width), mm(cv.height), undefined, 'FAST')
+  }
+
+  // Splits text into lines that fit w (mm); keeps the writer's own line breaks
+  const wrap = (value, w, style = 'normal', size = 10) => {
+    const out = []
+    String(value ?? '').replace(/\t/g, ' ').split(/\r?\n/).forEach((para) => {
+      let cur = ''
+      para.split(/ +/).forEach((word) => {
+        const next = cur ? cur + ' ' + word : word
+        if (width(next, style, size) <= w) { cur = next; return }
+        if (cur) out.push(cur)
+        cur = word
+        while (width(cur, style, size) > w) { // one very long word
+          let n = cur.length - 1
+          while (n > 1 && width(cur.slice(0, n), style, size) > w) n--
+          out.push(cur.slice(0, n)); cur = cur.slice(n)
+        }
+      })
+      out.push(cur)
+    })
+    return out
+  }
+
+  // One line that fits w: shrinks a little first, then cuts with "..."
+  const fit = (value, x, y, w, { style = 'bold', size = 10.5, color = INK } = {}) => {
+    let s = String(value ?? '').replace(/\s+/g, ' ').trim()
+    if (!s) return
+    let z = size
+    while (z > 7.5 && width(s, style, z) > w) z -= 0.5
+    if (width(s, style, z) > w) {
+      while (s.length > 1 && width(s + '...', style, z) > w) s = s.slice(0, -1)
+      s = s.trimEnd() + '...'
+    }
+    put(s, x, y, { style, size: z, color })
+  }
+
+  return { width, put, wrap, fit }
+}
+
+// doctors: the clinic's doctors, used to name the one who saw the patient
 export async function generatePatientPDF({ patient, medical, consultations, doctors = [], autoPrint = false }) {
-  const jsPDF = await loadJsPDF()
-  const { pdfAdvice: ADVICE, pdfServices: SERVICES } = presets()
+  const [jsPDF, pad] = await Promise.all([loadJsPDF(), loadImage(PAD_IMAGE)])
+  if (!/^data:image\/png/.test(pad || '')) throw new Error('The report page design could not be loaded')
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+  const { width, put, wrap, fit } = textTools(doc)
+  // Hindi text needs its font ready before it is drawn
+  try { await document.fonts?.load(canvasFont('normal', 10), 'क') } catch { /* the system font is used */ }
 
   medical = medical || {}
   const visits = [...(consultations || [])].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
   const latest = visits[0] || null
+  const doctorName = (visit) => (doctors || []).find((d) => d.id === visit?.doctor_id)?.name || ''
 
-  // ─── drawing helpers ───────────────────────────────────
-  const { font, text, wrap, fill, line } = drawer(doc)
-  // A label followed by its value on a dotted-free underline, like the pad
-  const field = (label, value, x, y, w) => {
-    text(label, x, y, TEAL, 'normal', 9)
-    font('normal', 9)
-    const lw = doc.getTextWidth(label) + 1.5
-    line(x + lw, y + 1, x + w, y + 1)
-    if (value) {
-      doc.setTextColor(...INK); font('bold', 9.5)
-      const parts = doc.splitTextToSize(String(value), w - lw - 4)
-      doc.text(parts[0] + (parts.length > 1 ? '...' : ''), x + lw + 1, y - 0.3)
+  // Patient ID and password at the foot of every page
+  const loginStrip = () => {
+    if (!patient.patient_code) return
+    const y = 288.6
+    doc.setDrawColor(...BLUE); doc.setLineWidth(0.3)
+    doc.roundedRect(12, y - 5, 186, 7.6, 1.5, 1.5, 'S')
+    let x = 15
+    const pair = (label, value) => {
+      put(label, x, y, { size: 9, color: BLUE }); x += width(label, 'normal', 9) + 1.5
+      put(value, x, y, { size: 11, style: 'bold', color: RED }); x += width(value, 'bold', 11) + 7
     }
+    pair('Patient ID:', patient.patient_code)
+    const pw = portalPassword(patient.phone)
+    if (pw) pair('Password:', pw)
+    const link = clinicSite() + '/patient-login'
+    const lw = width(link, 'bold', 9)
+    const label = 'See report online:'
+    put(label, 195 - lw - 1.5 - width(label, 'normal', 8.5), y, { size: 8.5, color: MUTED })
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...BLUE)
+    doc.textWithLink(link, 195 - lw, y, { url: portalLoginUrl() })
   }
 
-  const logo = await loadLogo()
-  const header = (compact) => drawHeader(doc, logo, compact, letterheadDoctors(doctors, latest?.doctor_id))
-  const footer = () => drawFooter(doc)
-
-  // ─── PAGE 1: the pad ───────────────────────────────────
-  let y = header(false)
-
-  // Patient box
-  const pbH = 30
-  doc.setDrawColor(...TEAL); doc.setLineWidth(0.6); doc.roundedRect(M, y, W - 2 * M, pbH, 4, 4, 'S')
-  const ageSex = [patient.age, patient.gender].filter(Boolean).join(' / ')
-  const visitDate = fmtDate(latest ? latest.date : new Date())
-  const mh = [medical.past_medical_history, medical.allergies ? 'Allergy: ' + medical.allergies : '', medical.current_medications ? 'Medicines: ' + medical.current_medications : '']
-    .filter(Boolean).join(' | ')
-  const iw = W - 2 * M - 8, ix = M + 4
-  field('Name :', patient.name, ix, y + 8, iw * 0.55)
-  field('Age / Sex :', ageSex, ix + iw * 0.57, y + 8, iw * 0.2)
-  field('Date :', visitDate, ix + iw * 0.79, y + 8, iw * 0.21)
-  field('M/H :', mh, ix, y + 16.5, iw * 0.55)
-  field('Mobile :', patient.phone, ix + iw * 0.57, y + 16.5, iw * 0.43)
-  field('BP :', '', ix, y + 25, iw * 0.24)
-  field('Sugar :', '', ix + iw * 0.26, y + 25, iw * 0.26)
-  field('Address :', patient.address, ix + iw * 0.54, y + 25, iw * 0.46)
-  y += pbH + 2
-  // Patient portal login, so the patient can see reports and bills online
-  y = drawPortalStrip(doc, patient, y)
-
-  // Body: left notes column | right Rx
-  const bodyTop = y + 3
-  const adviceTop = FOOT_TOP - 50 // advice + services block sits above the footer
-  const leftW = 62
-  const rx = M + leftW + 6
-  line(M + leftW + 2, bodyTop, M + leftW + 2, adviceTop - 4, INDIGO, 0.4)
-
-  const blocks = [
-    ['CHIEF COMPLAINT (C/C)', (latest && latest.chief_complaint) || medical.chief_complaint],
-    ['CLINICAL FINDINGS (O/E)', latest && latest.observations],
-    ['PROVISIONAL DIAGNOSIS', latest && latest.diagnosis],
-    ['NEXT APPOINTMENT', latest && latest.follow_up_date ? fmtDate(latest.follow_up_date, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) : ''],
-  ]
-  const blockH = (adviceTop - 4 - bodyTop) / blocks.length
-  blocks.forEach(([title, value], i) => {
-    const by = bodyTop + i * blockH
-    text(title, M + leftW / 2, by + 5, TEAL, 'bold', 8.5, { align: 'center' })
-    if (value) {
-      // show the value, capped to the block's space
-      doc.setTextColor(...INK); font('normal', 8.5)
-      const maxLines = Math.max(1, Math.floor((blockH - 11) / 4.2))
-      let lines = doc.splitTextToSize(String(value), leftW - 6)
-      if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] += ' ...' }
-      doc.text(lines, M + 3, by + 11)
-    } else {
-      // blank lines to write on
-      for (let ly = by + 13; ly < by + blockH - 3; ly += 7) line(M + 3, ly, M + leftW - 3, ly)
-    }
-    if (i < blocks.length - 1) line(M, by + blockH, M + leftW, by + blockH, LINE, 0.3)
-  })
-
-  // Rx
-  text('Rx', rx, bodyTop + 7, INDIGO, 'bold', 18)
-  text('PRESCRIPTION', rx + 11, bodyTop + 6.5, TEAL, 'bold', 9)
-  line(rx + 38, bodyTop + 7, W - M, bodyTop + 7)
-  if (latest && latest.prescription) {
-    let ry = bodyTop + 15
-    doc.setTextColor(...INK); font('normal', 10)
-    const rxLines = doc.splitTextToSize(String(latest.prescription), W - M - rx - 2)
-    const maxRx = Math.floor((adviceTop - 6 - ry) / 5.6)
-    const shown = rxLines.slice(0, maxRx)
-    doc.text(shown, rx + 2, ry, { lineHeightFactor: 1.6 })
-    if (rxLines.length > maxRx) text('(continued on the next page)', rx + 2, adviceTop - 6, MUTED, 'italic', 8)
+  const drawPad = () => {
+    doc.addImage(pad, 'PNG', 0, 0, W, H, 'pad', 'FAST')
+    fit(patient.name, 27, 70.6, 102)
+    fit(patient.age, 143, 70.6, 21)
+    fit(patient.gender ? patient.gender[0].toUpperCase() + patient.gender.slice(1) : '', 177.5, 70.6, 20)
+    fit(patient.address, 126.5, 76.8, 71, { size: 10 })
+    fit(fmtDate(latest?.date || new Date()), 164, 83, 33)
+    loginStrip()
   }
-  if (latest && latest.consultation_type) text('Visit type: ' + latest.consultation_type, W - M, bodyTop + 13, MUTED, 'normal', 7.5, { align: 'right' })
 
-  // Advice
-  let ay = adviceTop
-  line(M, ay, W - M, ay, TEAL, 0.4)
-  doc.setFillColor(...TEAL); doc.roundedRect(W / 2 - 13, ay - 3, 26, 6, 3, 3, 'F')
-  text('ADVICE', W / 2, ay + 1.2, WHITE, 'bold', 8.5, { align: 'center' })
-  ay += 7
-  ADVICE.forEach((a) => {
-    doc.setDrawColor(...MUTED); doc.setLineWidth(0.25); doc.rect(M + 1, ay - 2.6, 2.6, 2.6, 'S')
-    ay = wrap(a, M + 6, ay, W - 2 * M - 6, INK, 'normal', 7.8, 3.6) + 0.6
-  })
+  drawPad()
+  let y = TOP
+  const newPage = () => { doc.addPage(); drawPad(); y = TOP }
+  const need = (h) => { if (y + h > BOTTOM) newPage() }
 
-  // Services
-  ay += 2.5
-  line(M, ay, W - M, ay, TEAL, 0.4)
-  doc.setFillColor(...TEAL); doc.roundedRect(W / 2 - 18, ay - 3, 36, 6, 3, 3, 'F')
-  text('OUR SERVICES', W / 2, ay + 1.2, WHITE, 'bold', 8.5, { align: 'center' })
-  ay += 7.5
-  const sw = (W - 2 * M) / SERVICES.length
-  SERVICES.forEach((s, i) => {
-    const sx = M + i * sw + sw / 2
-    doc.setTextColor(...INK); font('normal', 7)
-    doc.text(doc.splitTextToSize(s, sw - 2), sx, ay, { align: 'center' })
-    if (i) line(M + i * sw, ay - 3, M + i * sw, ay + 5, LINE, 0.25)
-  })
-  footer()
+  // "C/C: text", the text wrapped beside its label
+  const row = (label, value, { size = 10.5, lh = 5.2 } = {}) => {
+    if (!String(value ?? '').trim()) return
+    const lw = Math.max(22, width(label, 'bold', size) + 2)
+    wrap(String(value).trim(), RIGHT - LEFT - lw, 'normal', size).forEach((l, i) => {
+      need(lh)
+      if (i === 0) put(label, LEFT, y, { style: 'bold', size, color: BLUE })
+      put(l, LEFT + lw, y, { size })
+      y += lh
+    })
+    y += 1.6
+  }
+  const prescription = (value, { size = 11, lh = 6.4 } = {}) => {
+    if (!String(value ?? '').trim()) return
+    need(lh * 2 + 3)
+    y += 2
+    put('Rx', LEFT, y + 1, { style: 'bold', size: size + 5, color: BLUE })
+    wrap(String(value).trim(), RIGHT - LEFT - 12, 'normal', size).forEach((l) => {
+      if (y + lh > BOTTOM) {
+        put('Medicines continue on the next page', LEFT + 12, 219, { style: 'bold', size: 9, color: RED })
+        newPage()
+        put('Rx (continued)', LEFT, y, { style: 'bold', size: 11, color: BLUE })
+        y += 7
+      }
+      put(l, LEFT + 12, y, { size })
+      y += lh
+    })
+    y += 2
+  }
 
-  // ─── PAGE 2+: rest of the prescription, earlier visits, history ───
-  const rxOverflow = (() => {
-    if (!latest || !latest.prescription) return null
-    font('normal', 10)
-    const rxLines = doc.splitTextToSize(String(latest.prescription), W - M - rx - 2)
-    const maxRx = Math.floor((adviceTop - 6 - (bodyTop + 15)) / 5.6)
-    return rxLines.length > maxRx ? rxLines.slice(maxRx) : null
-  })()
-  const earlier = visits.slice(1, 11)
+  // ─── Latest visit ──────────────────────────────────────
+  const history = [
+    medical.past_medical_history,
+    medical.allergies && 'Allergy: ' + medical.allergies,
+  ].filter(Boolean).join(' | ')
+  row('Doctor:', doctorName(latest))
+  row('C/C:', latest?.chief_complaint || medical.chief_complaint)
+  row('M/H:', history)
+  row('O/E:', latest?.observations)
+  row('Diagnosis:', latest?.diagnosis)
+  prescription(latest?.prescription)
+  row('Next visit:', latest?.follow_up_date && fmtDate(latest.follow_up_date, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }))
+
+  // ─── Medical history and earlier visits ────────────────
   const medItems = [
-    ['Past medical history', medical.past_medical_history],
-    ['Family history', medical.family_history],
-    ['Allergies', medical.allergies],
-    ['Current medicines', medical.current_medications],
-    ['Blood group', patient.blood_group],
+    ['Family history:', medical.family_history],
+    ['Current medicines:', medical.current_medications],
+    ['Blood group:', patient.blood_group],
   ].filter((r) => r[1])
+  const earlier = visits.slice(1, 11)
+  const small = { size: 9.5, lh: 4.7 }
+  const section = (title) => {
+    need(20)
+    put(title, LEFT, y, { style: 'bold', size: 11, color: RED })
+    doc.setDrawColor(...RED); doc.setLineWidth(0.3); doc.line(LEFT, y + 1.5, RIGHT, y + 1.5)
+    y += 7.5
+  }
 
-  if (rxOverflow || earlier.length || medItems.length) {
-    const MAX_Y = FOOT_TOP - 6
-    const newPage = () => { doc.addPage(); y = header(true); footer() }
-    const need = (h) => { if (y + h > MAX_Y) newPage() }
-    const section = (title) => {
-      need(16)
-      doc.setFillColor(...INDIGO); doc.roundedRect(M, y, W - 2 * M, 7, 1.5, 1.5, 'F')
-      text(title, M + 4, y + 4.8, WHITE, 'bold', 9)
-      y += 12
-    }
+  if (medItems.length || earlier.length) {
     newPage()
-    text(patient.name || 'Patient', M, y, INK, 'bold', 12)
-    const pw2 = String(patient.phone || '').replace(/\D/g, '').slice(-4)
-    text([ageSex, patient.phone, patient.patient_code ? 'ID: ' + patient.patient_code : '', patient.patient_code && pw2.length === 4 ? 'Password: ' + pw2 : ''].filter(Boolean).join('   ·   '), W - M, y, MUTED, 'normal', 8.5, { align: 'right' })
-    y += 8
-
-    if (rxOverflow) {
-      section('PRESCRIPTION (continued) - ' + visitDate)
-      rxOverflow.forEach((l) => { need(6); text(l, M + 4, y, INK, 'normal', 10); y += 5.6 })
-      y += 3
-    }
-
     if (medItems.length) {
       section('MEDICAL HISTORY')
-      medItems.forEach(([k, v]) => {
-        need(10)
-        text(k, M + 4, y, TEAL, 'bold', 8.5)
-        y = wrap(v, M + 48, y, W - 2 * M - 48, INK, 'normal', 9, 4.6) + 2
-      })
-      y += 2
+      medItems.forEach(([k, v]) => row(k, v, small))
+      y += 3
     }
-
     if (earlier.length) {
       section('EARLIER VISITS')
       earlier.forEach((c) => {
         need(18)
-        const top = y
-        text(fmtDate(c.date), M + 4, y + 1, INDIGO, 'bold', 9.5)
-        if (c.consultation_type) text(c.consultation_type, M + 34, y + 1, MUTED, 'normal', 8)
-        if (c.follow_up_date) text('Next: ' + fmtDate(c.follow_up_date), W - M - 2, y + 1, TEAL, 'bold', 8, { align: 'right' })
-        y += 6
-        if (c.chief_complaint) y = wrap('C/C: ' + c.chief_complaint, M + 4, y, W - 2 * M - 8, INK, 'normal', 8.8, 4.4) + 0.8
-        if (c.observations) y = wrap('O/E: ' + c.observations, M + 4, y, W - 2 * M - 8, MUTED, 'normal', 8.5, 4.4) + 0.8
-        if (c.prescription) {
-          doc.setTextColor(...INK); font('normal', 8.8)
-          const lines = doc.splitTextToSize(String(c.prescription), W - 2 * M - 18)
-          need(lines.length * 4.4 + 4)
-          fill(M + 3, y - 3.4, W - 2 * M - 6, lines.length * 4.4 + 3, TINT)
-          text('Rx', M + 5, y, INDIGO, 'bold', 9)
-          doc.setTextColor(...INK); font('normal', 8.8); doc.text(lines, M + 13, y)
-          y += lines.length * 4.4 + 1
-        }
-        line(M, y + 1.5, W - M, y + 1.5, LINE, 0.2)
-        line(M + 1, top - 3.5, M + 1, y, GOLD, 0.8)
-        y += 6
+        put([fmtDate(c.date), doctorName(c)].filter(Boolean).join('  -  '), LEFT, y, { style: 'bold', size: 10, color: RED })
+        y += 5.4
+        row('C/C:', c.chief_complaint, small)
+        row('O/E:', c.observations, small)
+        row('Diagnosis:', c.diagnosis, small)
+        prescription(c.prescription, { size: 9.5, lh: 5 })
+        row('Next visit:', c.follow_up_date && fmtDate(c.follow_up_date), small)
+        y += 3
       })
-      if (visits.length > 11) { need(8); text('... and ' + (visits.length - 11) + ' older visits', M + 4, y, MUTED, 'italic', 8.5) }
+      if (visits.length > 11) { need(6); put(`... and ${visits.length - 11} older visits`, LEFT, y, { size: 9, color: MUTED }) }
     }
   }
 
-  // Page numbers
   const total = doc.getNumberOfPages()
   if (total > 1) {
     for (let p = 1; p <= total; p++) {
       doc.setPage(p)
-      text('Page ' + p + ' of ' + total, W - M, FOOT_TOP - 2, MUTED, 'normal', 7, { align: 'right' })
+      const s = `Page ${p} of ${total}`
+      put(s, RIGHT - width(s, 'normal', 8), 219, { size: 8, color: MUTED })
     }
   }
 
@@ -234,9 +248,4 @@ export async function generatePatientPDF({ patient, medical, consultations, doct
   } else {
     doc.save(filename)
   }
-}
-
-// Blob export for WhatsApp sharing
-export async function generatePatientPDFBlob({ patient, medical, consultations, doctors = [] }) {
-  await generatePatientPDF({ patient, medical, consultations, doctors })
 }

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- The hospital's printed prescription pad, redrawn at A4 size.
+     public/images/report-pad.png is this page in Chrome, saved as a
+     2480 x 3508 picture (A4 at 300 dpi).
+     The patient's details are drawn on top by src/admin/lib/generatePatientPDF.js:
+     if you move a line here, change the positions there too. -->
+<html lang="hi"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arya:wght@700&family=Mukta:wght@500;600;700&display=block">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:210mm;height:297mm;background:#fff;overflow:hidden}
+:root{--red:#b52a2f;--blue:#2b2f66;--ink:#30334f}
+.a{position:absolute;white-space:nowrap}
+.c{text-align:center}
+.hi{font-family:Mukta,sans-serif}
+.dot{position:absolute;height:.45mm;background-image:radial-gradient(circle at .22mm .22mm,var(--ink) .2mm,transparent .23mm);background-size:1.05mm .45mm}
+.f{position:absolute;font:4.15mm/1 Tahoma,Verdana,sans-serif;color:var(--ink);white-space:nowrap}
+.r{position:absolute;background:var(--ink)}
+#adv div{height:3.93mm;line-height:3.93mm;white-space:nowrap}
+#adv{position:absolute;left:12mm;top:87mm;font:3mm Arial,sans-serif;color:var(--ink)}
+.fr{display:inline-block;position:relative;width:5mm;height:3mm}
+.fr i{position:absolute;left:0;font-style:normal;line-height:3mm}
+.fr u{position:absolute;left:-.1mm;top:1.5mm;width:3.3mm;height:.22mm;background:var(--ink)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><g id="cad" fill="none" stroke-linecap="round">
+  <g fill="#b52a2f" id="wing">
+    <path d="M49 21C40 12 22 9 2 13c6 3 10 4 14 4.500c-4 .4-6 .3-8 0c4 3.300 8 4.600 12 4.700c-2 .5-4 .6-6 .4c4 2.900 8 3.700 12 3.400c-1.500 .7-3 1-5 1c4 2 9 2 13 .6c-1 .9-2 1.500-3.500 2C37 31.500 44 30 49 26z"/>
+  </g>
+  <use href="#wing" transform="matrix(-1 0 0 1 100 0)"/>
+  <circle cx="50" cy="10" r="5.2" fill="#b52a2f"/>
+  <path d="M50 14V116" stroke="#b52a2f" stroke-width="3.6"/>
+  <g stroke="#b52a2f" stroke-width="4.2">
+    <path d="M37 37C30 32 38 27 45 32C62 40 72 46 66 54C60 62 36 60 36 70C36 79 62 77 62 86C62 94 40 92 41 100C42 106 54 105 54 111"/>
+    <path d="M63 37C70 32 62 27 55 32C38 40 28 46 34 54C40 62 64 60 64 70C64 79 38 77 38 86C38 94 60 92 59 100C58 106 46 105 46 111"/>
+  </g>
+</g></defs></svg>
+<svg class="a" style="left:11.5mm;top:9mm;width:21mm;height:21mm" viewBox="0 4 100 114"><use href="#cad"/></svg>
+<svg class="a" style="left:177.5mm;top:9mm;width:21mm;height:21mm" viewBox="0 4 100 114"><use href="#cad"/></svg>
+
+<div class="a c" style="left:0;width:210mm;top:5.5mm;font:700 10mm/1.100 Arya;color:var(--blue)"><span style="display:inline-block;transform:scaleX(1.2)">सर्जन</span></div>
+<div class="a c" id="title" style="left:0;width:210mm;top:16.3mm;font:700 14.2mm/1.150 Arya;color:var(--red);-webkit-text-stroke:.55mm var(--red)"><span style="display:inline-block;transform:scaleX(1.66)">मगध हॉस्पीटल</span></div>
+
+<div class="a c" style="left:9mm;width:64mm;top:32.5mm;font:700 6.5mm/1.200 Arya;color:var(--red)">डॉ० राजीव कुमार रंजन</div>
+<div class="a c" style="left:9mm;width:64mm;top:41mm;font:3.3mm/3.8mm Arial;color:var(--ink)">M.B.B.S., M.S.<br>F.M.A.S. AIIMS PATNA<br>FISCP<br>General &amp; Laporoscopic Surgeon<br>Ex.-JR.-AIIMS, BHOPAL<br>EX.-SR.-ESICI, BIHTA</div>
+
+<div class="a c hi" style="left:75mm;width:60mm;top:34mm;height:18.6mm;border:.35mm solid var(--blue);border-right-width:1mm;border-bottom-width:1mm;border-radius:2mm;font-weight:600;font-size:4.1mm;line-height:5.5mm;padding-top:.7mm;color:var(--ink)">पता : ए. सलाम प्लाजा, दूसरा तल्ला<br>( नियर सदर अस्पताल )<br>पी० जी० रोड, जहानाबाद</div>
+<div class="a c" style="left:65mm;width:80mm;top:55.3mm;font:700 4.15mm/1.200 Verdana;color:var(--red)">Mob.:9835800083, 9934226283</div>
+
+<div class="a c" style="left:139mm;width:60mm;top:32.5mm;font:700 6.5mm/1.200 Arya;color:var(--red)">डॉ० वन्दना कुमारी</div>
+<div class="a c" style="left:139mm;width:60mm;top:41mm;font:3.35mm/4.2mm Arial;color:var(--ink)">M.B.B.S., (PMCH) DHANBAD<br>General Physician &amp; Surgeon<br><span class="hi" style="font-weight:600;font-size:3.9mm;line-height:5mm">स्त्री रोग विशेषज्ञ</span></div>
+
+<div class="r" style="left:12mm;width:186mm;top:64.5mm;height:.35mm"></div>
+<div class="f" style="left:12mm;top:67.6mm">Name :</div><div class="dot" style="left:26mm;width:104mm;top:71.2mm"></div>
+<div class="f" style="left:131mm;top:67.6mm">Age :</div><div class="dot" style="left:142mm;width:23mm;top:71.2mm"></div>
+<div class="f" style="left:166mm;top:67.6mm">Sex :</div><div class="dot" style="left:176.5mm;width:21.5mm;top:71.2mm"></div>
+<div class="f" style="left:12mm;top:73.8mm">D/O, S/O, W/O</div><div class="dot" style="left:40.5mm;width:74mm;top:77.4mm"></div>
+<div class="f" style="left:116mm;top:73.8mm">Add:</div><div class="dot" style="left:125.5mm;width:72.5mm;top:77.4mm"></div>
+<div class="f" style="left:12mm;top:80mm">Wt :</div><div class="dot" style="left:21mm;width:24mm;top:83.6mm"></div>
+<div class="f" style="left:51mm;top:80mm">B.P :</div><div class="dot" style="left:61.5mm;width:27mm;top:83.6mm"></div>
+<div class="f" style="left:152mm;top:80mm">Date:</div><div class="dot" style="left:163mm;width:35mm;top:83.6mm"></div>
+<div class="r" style="left:12mm;width:186mm;top:85.6mm;height:.35mm"></div>
+
+<div class="r" style="left:45.5mm;width:.35mm;top:85.6mm;height:165mm"></div>
+<div id="adv">
+<div style="width:32mm;text-align:center;font-size:3.5mm;text-decoration:underline">Adv.</div>
+<div>USG of Whole Abdomen</div><div>USG of FWB</div><div>Hb %</div><div>BT &amp; CT</div><div>TC &amp; DC of WBC</div><div>ESR</div>
+<div>Blood Sugar&lt;<span class="fr"><i style="top:-1.7mm;left:.8mm">F</i><u style="width:4.4mm;top:1.25mm"></u><i style="top:1.55mm">PP</i></span></div>
+<div>Blood Sugar (R)</div><div>HIV</div><div>HBSAG</div><div>HCV</div><div>ABO RH</div><div>S. Bilirubin</div><div>SGPT</div><div>SGOT</div>
+<div>URIN&lt;<span class="fr"><i style="top:-1.1mm">R</i><u style="top:2mm"></u><i style="top:2.5mm">C</i></span></div>
+<div>CBC</div><div>MP</div><div>Platlet</div><div>PT.INR</div><div>Urine PT.</div><div>Electrolite</div><div>B-HCG</div><div>Serum-Creatinine</div><div>Blood Urea</div><div>Widal</div><div>Blood for MP</div><div>VDRL</div><div>Lipid Profile</div><div>T3, T4, TSH</div><div>Urine - P.T.</div><div>Torch Test</div><div>Prolactin (PRL)</div><div>Stool OB</div>
+<div>Stool&lt;<span class="fr"><i style="top:-.6mm">R</i><u style="top:2.3mm"></u><i style="top:2.7mm">C</i></span></div>
+<div>KFT</div><div>LFT</div><div>X-Ray</div><div>C.T. Scan</div><div>MRI</div>
+</div>
+
+<div class="r" style="left:45.5mm;width:152.5mm;top:221mm;height:.35mm"></div>
+<div class="a c hi" style="left:46mm;width:152mm;top:222.3mm;font-weight:600;font-size:4.9mm;line-height:6.85mm;color:var(--ink)">हमारे यहाँ दूरबीन से हार्निया, अपेंडिक्स, गॉल ब्लाडर, प्रोस्टेट, किडनी और पेशाब के रास्ते<br>का पत्थर और सभी प्रकार के ऑपरेशन की सुविधा उपलब्ध है ।<br>नोट :- हमारे यहाँ लेजर के द्वारा बाबासीर और भगन्दर का ईलाज किया जाता है ।<br>यहाँ <b style="font:700 4.4mm Verdana">C-ARM</b> मशीन की सुविधा उपलब्ध है ।</div>
+<div class="r" style="left:12mm;width:186mm;top:250.5mm;height:1.1mm;background:var(--blue)"></div>
+
+<div class="a" style="left:12mm;top:253mm;font:700 4.9mm/1.200 Arya;color:var(--red)">वैधानिक चेतावनी :-</div>
+<div class="a hi" style="left:53mm;top:252.3mm;font-weight:500;font-size:3.93mm;line-height:4.35mm;color:var(--ink)">रोग के निदान एवं आगे क्या होगा की सटीक भविष्यवाणी करना असम्भव है ।<br>जाँच एवं ईलाज के दौरान आने वाले जोखिम नियंत्रण के बाहर हो सकती है । वर्तमान के समाजिक एवं<br>आर्थिक स्तर तथा सिमित चिकित्सा साधनों की मौजुदगी में एक पेशेवर सलाह मरीज के बिमारी के तथ्यों एवं<br>परिस्थितियों के आधार पर दी जा सकती है । एक बार जाँच एवं ईलाज शुरु होता है तो इसका मतलब होगा<br>कि मरीज एवं रिश्तेमंद मरीज की स्थिति तथा भविष्य की स्थिति को जानने के बाद ईलाज के लिए अपनी<br>सहमती दे चुके हैं । हलांकी बेहतर चिकित्सकीय सलाह हेतु अच्छे चिकित्सक एवं आधुनिक चिकित्सा केन्द्रों<br>पर जाने की सलाह दी जाती है ।</div>
+</body></html>

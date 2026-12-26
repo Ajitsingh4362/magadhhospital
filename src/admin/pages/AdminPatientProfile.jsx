@@ -5,7 +5,7 @@ import { sendWhatsApp as sendWA } from '../lib/whatsapp'
 import { presets } from '../lib/presets'
 import { useTenant } from '../lib/tenant'
 import { portalLoginUrl } from '../lib/tenantStore'
-import { generatePatientPDF, generatePatientPDFBlob } from '../lib/generatePatientPDF'
+import { generatePatientPDF } from '../lib/generatePatientPDF'
 import { generateInvoicePDF } from '../lib/generateInvoicePDF'
 import { portalPassword } from '../lib/patientPortal'
 import { welcomeMsg as buildWelcomeMsg, portalLoginMsg, prescriptionMsg, invoiceMsg, healthReportMsg } from '../lib/whatsappMessages'
@@ -200,6 +200,7 @@ export default function AdminPatientProfile() {
       await generatePatientPDF({ patient, medical, consultations, doctors })
     } catch(e) {
       console.error(e)
+      alert('Could not create the report PDF. Check your internet and try again.')
     }
     setPdfLoading(false)
   }
@@ -220,6 +221,7 @@ export default function AdminPatientProfile() {
       }, 800)
     } catch(e) {
       console.error(e)
+      alert('Could not create the report PDF. Check your internet and try again.')
     }
     setPdfLoading(false)
   }
@@ -231,6 +233,7 @@ export default function AdminPatientProfile() {
       await generatePatientPDF({ patient, medical, consultations, doctors, autoPrint: true })
     } catch(e) {
       console.error(e)
+      alert('Could not create the report PDF. Check your internet and try again.')
     }
     setPdfLoading(false)
   }

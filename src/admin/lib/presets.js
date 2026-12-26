@@ -72,16 +72,6 @@ const DENTAL = {
     'Root Canal Treatment', 'Cosmetic Dentistry / Smile Makeover', 'Dental Implant', 'Orthodontics (Braces)',
     'Pediatric Dentistry', 'Emergency Dental Care', 'General Consultation', 'Other',
   ],
-  pdfServices: ['Dental Implant', 'Root Canal', 'Crowns & Bridges', 'Cosmetic Dentistry', 'Braces & Aligners',
-    'Teeth Whitening', 'Scaling & Polishing', 'Pediatric Dentistry', 'Oral Surgery'],
-  pdfAdvice: [
-    'After extraction: keep the gauze pressed for 30-45 minutes. No rinsing, spitting or drinking with a straw for 24 hours.',
-    'Do not eat for 2 hours; then take soft, cool or normal food. Avoid hot, spicy food, smoking and alcohol for 48 hours.',
-    'Root canal: do not eat for 1-2 hours (until the numbness wears off) and do not chew hard food with the treated tooth.',
-    'Take medicines on time. Contact us at once if there is heavy bleeding, severe pain or swelling.',
-  ],
-  pdfFooterMid: ['STERILIZED INSTRUMENTS', 'Digital X-Ray · Safe & Hygienic'],
-  pdfTagline: 'PAIN-FREE DENTAL CARE  |  DENTAL IMPLANTS  |  FAMILY DENTISTRY  |  COSMETIC DENTISTRY',
 }
 
 const HOSPITAL = {
@@ -155,16 +145,6 @@ const HOSPITAL = {
     'Laser Surgery (Piles / Fistula / Fissure)', 'Laparoscopic Surgery', 'Gallbladder Stone Surgery', 'Hernia Surgery',
     'Kidney Stone Treatment', 'Normal / Cesarean Delivery', 'Hysterectomy', 'Fracture Care', 'General OPD', 'Other',
   ],
-  pdfServices: ['Laser Surgery', 'Laparoscopic Surgery', 'General Surgery', 'Gynaecology', 'Normal & C-Section Delivery',
-    'Urology', 'Fracture Care (C-Arm)', 'All Types of OPD', 'Emergency Care'],
-  pdfAdvice: [
-    'Take medicines exactly as prescribed and complete the full course of antibiotics.',
-    'After surgery: keep the wound clean and dry; do not lift heavy weights until the doctor allows.',
-    'Drink plenty of water; eat light, home-cooked food. Avoid smoking and alcohol.',
-    'Come back at once if there is high fever, bleeding, severe pain, vomiting or breathlessness.',
-  ],
-  pdfFooterMid: ['24x7 EMERGENCY HELPLINE', 'Laser · Laparoscopy · C-Arm'],
-  pdfTagline: 'LASER SURGERY  |  LAPAROSCOPY  |  UROLOGY  |  GYNAECOLOGY  |  FRACTURE CARE',
 }
 
 const BY_KIND = { dental: DENTAL, hospital: HOSPITAL, clinic: HOSPITAL }
