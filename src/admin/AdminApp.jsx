@@ -14,6 +14,7 @@ import { sendWhatsApp, waLink } from './lib/whatsapp'
 import { appointmentConfirmationMsg, followUpManualMsg } from './lib/whatsappMessages'
 import { prepareTune, refreshAlerts, ringFor, silenceAlerts } from './lib/alerts'
 import { isStandalone as openedAsApp } from './lib/standalone'
+import NetBanner from './components/NetBanner'
 import lazyWithRetry from './lib/lazyWithRetry'
 import { isMobileNow, useIsMobile } from './mobile/useIsMobile'
 import { MobileDock, MobileTopBar, isHomePath } from './mobile/MobileChrome'
@@ -39,6 +40,7 @@ const AdminFAQ = lazyWithRetry(() => import('./pages/AdminFAQ'))
 const AdminWhatsApp = lazyWithRetry(() => import('./pages/AdminWhatsApp'))
 const AdminDoctors = lazyWithRetry(() => import('./pages/AdminDoctors'))
 const AdminAlerts = lazyWithRetry(() => import('./pages/AdminAlerts'))
+const AdminBackup = lazyWithRetry(() => import('./pages/AdminBackup'))
 const AdminClinicSettings = lazyWithRetry(() => import('./pages/AdminClinicSettings'))
 
 // Download the opened section's code right away, alongside the login check,
@@ -48,7 +50,7 @@ const PAGES = {
   'old-patients': AdminOldPatients, templates: AdminPrescriptionTemplates, doctors: AdminDoctors,
   testimonials: AdminTestimonials, posts: AdminBlogList, gallery: AdminGallery, faq: AdminFAQ,
   clinic: AdminClinicSettings, settings: AdminSettings, notes: AdminNotes, whatsapp: AdminWhatsApp,
-  alerts: AdminAlerts,
+  alerts: AdminAlerts, backup: AdminBackup,
 }
 const [, , section, sub] = window.location.pathname.split('/')
 ;(section === 'patients' && sub ? AdminPatientProfile : section ? PAGES[section] : isMobileNow() ? MobileHome : AdminAnalytics)?.preload?.()
@@ -462,6 +464,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
         { to: '/admin/notes', label: 'My Notes', icon: '🗒️' },
         { to: '/admin/whatsapp', label: 'WhatsApp', icon: '💬' },
         { to: '/admin/alerts', label: 'Alerts', icon: '🔔' },
+        ...(isAdmin ? [{ to: '/admin/backup', label: 'Backup', icon: '💾' }] : []),
         { to: '/admin/devices', label: 'Devices', icon: '🖥️' },
       ],
     },
@@ -539,6 +542,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <Route path="notes" element={<AdminNotes />} />
           <Route path="whatsapp" element={<AdminWhatsApp />} />
           <Route path="alerts" element={<AdminAlerts />} />
+          <Route path="backup" element={<AdminBackup />} />
           <Route path="devices" element={<AdminDevices />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
@@ -607,7 +611,8 @@ function Admin() {
     setLoggingIn(true)
     setError('')
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: pw })
-    if (error) setError('Incorrect email or password')
+    // Without an answer (status 0 or none) the password was never checked
+    if (error) setError(error.status >= 400 && error.status < 500 ? 'Incorrect email or password' : 'Could not log in: no internet, or it is too slow. Please try again.')
     setLoggingIn(false)
   }
 
@@ -696,6 +701,7 @@ function SessionRecorder() {
 export default function AdminApp() {
   return (
     <BrowserRouter>
+      <NetBanner />
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
       </Routes>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Archive, BellRing, CalendarCheck, ChevronRight, CalendarDays, ChartColumn, CircleQuestionMark, Download, Globe, Hospital, Image as ImageIcon,
+  Archive, BellRing, CalendarCheck, ChevronRight, DatabaseBackup, CalendarDays, ChartColumn, CircleQuestionMark, Download, Globe, Hospital, Image as ImageIcon,
   LogOut, Megaphone, MessageCircle, MonitorSmartphone, Newspaper, NotebookPen, Pill, Star, Stethoscope, UserPlus, Users,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -105,6 +105,7 @@ export default function MobileHome({ canInstall, installApp, onLogout }) {
         {isAdmin && small('clinic', Hospital, 'blue', 'Clinic')}
         {small('settings', Megaphone, 'plum', 'Popup')}
         {small('alerts', BellRing, 'red', 'Alerts')}
+        {isAdmin && small('backup', DatabaseBackup, 'green', 'Backup')}
         {small('devices', MonitorSmartphone, 'slate', 'Devices')}
         <a href="/" target="_blank" rel="noreferrer" className="m-small">{face(Globe, 'slate', 'View Site')}</a>
         {canInstall && <button type="button" className="m-small" onClick={installApp}>{face(Download, 'slate', 'Install App')}</button>}

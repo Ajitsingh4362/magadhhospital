@@ -8,6 +8,8 @@
 //   WhatsApp out keeps them, see clearAll() in supabaseAuthState.js.
 // - A new booking is noticed at once through Supabase Realtime, and at the
 //   latest by the check every 20 seconds (Realtime connections can drop).
+// - At 9 PM admins also get the day in one notification (not staff logins, and
+//   each admin can switch it off on the Alerts page).
 // - Every booking is announced once, also after a restart: it is claimed in
 //   whatsapp_notification_log first.
 
@@ -33,7 +35,7 @@ function validSubscription(s, allowedHosts = PUSH_HOSTS) {
   } catch (_) { return false }
 }
 
-function createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, website, send = webpush.sendNotification }) {
+function createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, website, todayIST, hourIST, send = webpush.sendNotification }) {
   const store = () => supabase.from('whatsapp_auth')
   let vapid = null
 
@@ -119,6 +121,46 @@ function createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, websi
     return checking
   }
 
+  const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
+  const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+  async function dayText() {
+    const today = todayIST()
+    const next = new Date(`${today}T00:00:00Z`)
+    next.setUTCDate(next.getUTCDate() + 1)
+    const tomorrow = next.toISOString().slice(0, 10)
+    const answers = await Promise.all([
+      supabase.from('appointments').select('preferred_date').in('preferred_date', [today, tomorrow]).neq('status', 'cancelled'),
+      supabase.from('patients').select('id').gte('created_at', `${today}T00:00:00+05:30`),
+      supabase.from('patient_invoice_payments').select('amount').eq('paid_on', today),
+      supabase.from('patient_invoices').select('total_amount, paid_amount').eq('date', today),
+    ])
+    const failed = answers.find((a) => a.error)
+    if (failed) throw new Error(failed.error.message)
+    const [appts, patients, payments, bills] = answers.map((a) => a.data)
+    const received = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0)
+    const due = bills.reduce((sum, b) => sum + Math.max(Number(b.total_amount || 0) - Number(b.paid_amount || 0), 0), 0)
+    const now = appts.filter((a) => a.preferred_date === today).length
+    const later = appts.length - now
+    return {
+      quiet: !now && !later && !patients.length && !received && !due,
+      text: [`${count(now, 'appointment')}, ${count(patients.length, 'new patient')}`,
+        `${rupees(received)} received, ${rupees(due)} due on today's bills`, `Tomorrow: ${count(later, 'appointment')}`].join('\n'),
+    }
+  }
+  const summary = async () => ({ type: 'summary', id: `day-${todayIST()}`, text: (await dayText()).text, at: new Date().toISOString() })
+
+  // Called every 15 minutes; sends once, between 9 PM and midnight
+  async function nightly() {
+    if (hourIST() < 21) return
+    await ensureSignedIn()
+    const to = (await devices()).filter((d) => d.value.summary)
+    if (!to.length || (await dayText()).quiet) return
+    if (!(await claimNotificationSlot('job', 'day_summary', 'admin_alert', todayIST()))) return
+    const payload = await summary()
+    const results = await Promise.all(to.map((d) => sendTo(d, payload)))
+    console.log(`Alerts: day summary sent to ${results.filter(Boolean).length} of ${to.length} device(s)`)
+  }
+
   async function start() {
     let busy = false
     setInterval(async () => {
@@ -146,12 +188,13 @@ function createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, websi
     app.get('/push/key', limiter, route(async (req, res) => { res.json({ ok: true, key: (await keys()).publicKey }) }))
 
     app.post('/push/subscribe', limiter, requireMember, route(async (req, res) => {
-      const { subscription, session } = req.body || {}
+      const { subscription, session, summary: wantsSummary } = req.body || {}
       if (!validSubscription(subscription)) return res.status(400).json({ ok: false, error: 'This browser sent an unknown kind of subscription.' })
       const { endpoint, keys: { p256dh, auth } } = subscription
       const { error } = await store().upsert({
         key: keyFor(endpoint), updated_at: new Date().toISOString(),
-        value: { endpoint, keys: { p256dh, auth }, session: typeof session === 'string' ? session.slice(0, 60) : null },
+        value: { endpoint, keys: { p256dh, auth }, session: typeof session === 'string' ? session.slice(0, 60) : null,
+          summary: wantsSummary === true && ['owner', 'admin'].includes(req.memberRole) },
       })
       if (error) throw new Error(error.message)
       res.json({ ok: true })
@@ -172,13 +215,19 @@ function createPush({ supabase, db, ensureSignedIn, claimNotificationSlot, websi
     app.post('/push/test', limiter, requireMember, route(async (req, res) => {
       const device = (await devices()).find((d) => d.value.endpoint === req.body?.endpoint)
       if (!device) return res.status(404).json({ ok: false, error: 'Alerts are not on for this device.' })
+      if (req.body.summary) {
+        if (!device.value.summary) return res.status(403).json({ ok: false, error: 'The day summary is off for this device.' })
+        const payload = await summary()
+        res.json({ ok: true })
+        return void await sendTo(device, payload)
+      }
       res.json({ ok: true })
       await wait(5000)
       await sendTo(device, { type: 'test', id: `test-${Date.now()}`, at: new Date().toISOString() })
     }))
   }
 
-  return { start, routes, check: checkSoon }
+  return { start, routes, nightly }
 }
 
 module.exports = { createPush, validSubscription }

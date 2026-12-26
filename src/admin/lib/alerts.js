@@ -9,6 +9,7 @@ import { hasNotifier, notifierFetch } from './whatsapp'
 const TUNE = '/sounds/magadh-alert.wav'
 const VOLUME_KEY = 'admin_alert_volume' // 0 to 200 (%)
 const ON_KEY = 'admin_alerts_on'
+const SUMMARY_KEY = 'admin_day_summary' // '0' when switched off on this device
 const RUNG = new Map() // booking id -> did the tune play
 
 /* ---- Tune ---- */
@@ -120,7 +121,7 @@ async function subscribe() {
   let sub = await reg.pushManager.getSubscription()
   if (sub && !same(sub.options.applicationServerKey, key)) { await sub.unsubscribe(); sub = null }
   sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
-  await call('/push/subscribe', { subscription: sub.toJSON(), session: localStorage.getItem('admin_session_id') })
+  await call('/push/subscribe', { subscription: sub.toJSON(), session: localStorage.getItem('admin_session_id'), summary: daySummaryOn() })
 }
 
 // Call it straight from the click: browsers ask for permission only then
@@ -138,6 +139,16 @@ export async function turnAlertsOff() {
   if (!sub) return
   await call('/push/unsubscribe', { endpoint: sub.endpoint }).catch(() => {}) // else dropped at the next alert
   await sub.unsubscribe()
+}
+
+// The day in one notification at 9 PM (the service sends it to admins only)
+export const daySummaryOn = () => localStorage.getItem(SUMMARY_KEY) !== '0'
+export async function setDaySummary(on) {
+  localStorage.setItem(SUMMARY_KEY, on ? '1' : '0')
+  await subscribe()
+}
+export async function sendSummaryNow() {
+  await call('/push/test', { endpoint: (await subscription())?.endpoint, summary: true })
 }
 
 export async function sendTestAlert() {

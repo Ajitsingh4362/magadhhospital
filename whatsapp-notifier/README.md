@@ -9,6 +9,17 @@ It also sends the "new appointment" notifications to the phones and computers
 where an admin turned them on (admin panel -> Alerts, `push.js`). No extra
 settings: the signing keys are made on the first start and kept in Supabase.
 
+From 9 PM it sends one "Today" summary (appointments, new patients, received,
+due) to the devices of owners and admins who turned it on; staff never get it.
+
+From 2 AM it saves a backup of the hospital's records (`backup.js`) in the
+private `patient-documents` storage, folder `<clinic id>/backups/`: the last 30
+nights plus the first one of each of the last 12 months. Each one is read back
+and checked. Admin panel -> Backup shows the result, makes one now and downloads
+them. The backups sit in the same Supabase project as the data and leave out
+uploaded files (X-rays, reports), so download one to a computer every month.
+To put deleted records back: `scripts/backup/restore-sql.mjs`.
+
 Copied from SRK City Hospital's notifier (`srk-city-Hospital/whatsapp-notifier`).
 Differences: it signs in to the database as its own user, which can see
 Magadh's rows only (both hospitals share one database), instead of using the

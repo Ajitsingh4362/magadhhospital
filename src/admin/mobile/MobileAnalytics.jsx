@@ -4,9 +4,10 @@
 // button works. The records are loaded by pages/AdminAnalytics.
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, ChevronRight, Phone, Search } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, MessageCircle, Phone, Search } from 'lucide-react'
 import { isoDate } from '../lib/dates'
 import { useShowMore } from '../lib/useShowMore'
+import { useDueReminder } from '../lib/dueReminder'
 
 const PERIODS = [['today', 'Today'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year'], ['date', 'Date']]
 const STATUSES = [['confirmed', 'Confirmed', '#1f9d54'], ['pending', 'To confirm', '#d79a17'], ['cancelled', 'Cancelled', '#d2453f'], ['completed', 'Completed', '#2f6fe4']]
@@ -87,7 +88,7 @@ export default function MobileAnalytics({ appts, patients, invoices, failed, onR
   const list = params.get('list')
   if (Object.hasOwn(LISTS, list)) {
     const all = list.startsWith('all-')
-    return <PatientAmounts title={LISTS[list]} when={all ? 'All time' : info.label} bills={all ? bills : nowBills} field={list.replace('all-', '')} patients={patients} />
+    return <PatientAmounts title={LISTS[list]} when={all ? 'All time' : info.label} bills={all ? bills : nowBills} allBills={bills} field={list.replace('all-', '')} patients={patients} />
   }
 
   const billed = total(nowBills, 'billed'), collected = total(nowBills, 'collected'), due = total(nowBills, 'due')
@@ -255,8 +256,10 @@ function niceTop(max) {
 }
 
 // The patients behind an amount, largest first
-function PatientAmounts({ title, when, bills, field, patients }) {
+function PatientAmounts({ title, when, bills, allBills, field, patients }) {
   const [search, setSearch] = useState('')
+  const { remind, sending, sentText } = useDueReminder()
+  const owes = (id) => total(allBills.filter((b) => b.patient === id), 'due')
   const byId = new Map(patients.map((p) => [p.id, p])), sums = new Map()
   bills.forEach((b) => {
     if (b[field] <= 0) return
@@ -270,7 +273,7 @@ function PatientAmounts({ title, when, bills, field, patients }) {
     <div className="admin-panel m-stats">
       <section className="m-hero">
         <div className="m-hero-main"><small>{title} · {when}</small><strong>{money(total(rows, 'amount'))}</strong></div>
-        <p className="m-change">{plural(rows.length, 'patient')}</p>
+        <p className="m-change">{plural(rows.length, 'patient')}{field === 'due' && rows.length > 0 ? ' · tap the green button to send a reminder' : ''}</p>
       </section>
       {rows.length > 0 && (
         <label className="m-search">
@@ -283,10 +286,14 @@ function PatientAmounts({ title, when, bills, field, patients }) {
           {visible.map((r) => (
             <div className="m-card" key={r.id}>
               <Link to={`/admin/patients/${r.id}?view=Billing`} className="m-card-main m-amount">
-                <span className="m-card-text"><b>{r.name}</b><small>{plural(r.bills, 'bill')}</small></span>
+                <span className="m-card-text"><b>{r.name}</b><small>{(field === 'due' && sentText(r.id)) || plural(r.bills, 'bill')}</small></span>
                 <strong>{money(r.amount)}</strong>
               </Link>
               {r.phone && <a className="m-round" href={`tel:${r.phone}`} aria-label={`Call ${r.name}`}><Phone size={20} /></a>}
+              {r.phone && field === 'due' && (
+                <button type="button" className="m-round m-round-wa" disabled={sending === r.id} aria-label={`Send ${r.name} a payment reminder on WhatsApp`}
+                  onClick={() => remind({ ...r, due: owes(r.id) })}><MessageCircle size={20} /></button>
+              )}
             </div>
           ))}
           {moreButton}

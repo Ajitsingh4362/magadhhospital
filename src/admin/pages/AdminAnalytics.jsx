@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { isoDate } from '../lib/dates'
 import { hasCached, useCachedState } from '../lib/pageCache'
+import { useDueReminder } from '../lib/dueReminder'
 import { useIsMobile } from '../mobile/useIsMobile'
 import MobileAnalytics from '../mobile/MobileAnalytics'
 
@@ -74,7 +75,8 @@ function StatCard({ icon, label, value, sub, color = 'var(--navy-800)', tint = '
 }
 
 // Revenue drill-down modal — patients behind a Billed/Collected/Outstanding/All-Time figure
-function RevenueDrilldownModal({ title, sub, data, money, search, setSearch, onClose }) {
+function RevenueDrilldownModal({ title, sub, data, money, search, setSearch, onClose, owes }) {
+  const { remind, sending, sentText } = useDueReminder()
   const filtered = data.filter(d => d.name.toLowerCase().includes(search.toLowerCase()))
   const total = data.reduce((s, d) => s + d.amount, 0)
 
@@ -111,9 +113,13 @@ function RevenueDrilldownModal({ title, sub, data, money, search, setSearch, onC
               </div>
               <div style={{ flex: 1, minWidth: '110px' }}>
                 <p style={{ fontWeight: 600, fontSize: '13px', color: 'var(--navy-800)', margin: '0 0 2px', fontFamily: 'var(--font-body)' }}>{d.name}</p>
-                <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0, fontFamily: 'var(--font-body)' }}>{d.count} invoice{d.count !== 1 ? 's' : ''}{d.phone ? ` · ${d.phone}` : ''}</p>
+                <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0, fontFamily: 'var(--font-body)' }}>{d.count} invoice{d.count !== 1 ? 's' : ''}{d.phone ? ` · ${d.phone}` : ''}{owes && sentText(d.patient_id) ? ` · ${sentText(d.patient_id)}` : ''}</p>
               </div>
               <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--navy-800)', fontFamily: 'var(--font-body)', whiteSpace: 'nowrap' }}>{money(d.amount)}</span>
+              {owes && d.phone && (
+                <button className="admin-btn-outline admin-btn-sm" style={{ whiteSpace: 'nowrap' }} disabled={sending === d.patient_id}
+                  onClick={() => remind({ id: d.patient_id, name: d.name, phone: d.phone, due: owes(d.patient_id) })}>{sending === d.patient_id ? 'Sending...' : 'Remind'}</button>
+              )}
               <Link to={`/admin/patients/${d.patient_id}`} className="admin-btn-outline admin-btn-sm" style={{ whiteSpace: 'nowrap' }}>View Profile</Link>
             </div>
           ))}
@@ -558,6 +564,7 @@ export default function AdminAnalytics() {
           search={revModalSearch}
           setSearch={setRevModalSearch}
           onClose={() => setRevModal(null)}
+          owes={revModal === 'outstanding' ? id => invoices.filter(i => i.patient_id === id).reduce((s, i) => s + Math.max(Number(i.total_amount || 0) - Number(i.paid_amount || 0), 0), 0) : null}
         />
       )}
 

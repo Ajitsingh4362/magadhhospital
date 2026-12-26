@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
-import { alertStatus, alertVolume, isIos, playTune, sendTestAlert, setAlertVolume, turnAlertsOff, turnAlertsOn } from '../lib/alerts'
+import { useTenant } from '../lib/tenant'
+import {
+  alertStatus, alertVolume, daySummaryOn, isIos, playTune, sendSummaryNow, sendTestAlert, setAlertVolume, setDaySummary,
+  turnAlertsOff, turnAlertsOn,
+} from '../lib/alerts'
 
 const STATUS = {
   on: ['Alerts are on', 'This device gets a notification for every new appointment, also when the admin panel is closed.'],
@@ -15,6 +19,8 @@ export default function AdminAlerts() {
   const [busy, setBusy] = useState('')
   const [note, setNote] = useState(null) // { text, bad }
   const [volume, setVolume] = useState(alertVolume)
+  const [summary, setSummary] = useState(daySummaryOn)
+  const { isAdmin } = useTenant()
 
   useEffect(() => {
     const check = () => { if (document.visibilityState === 'visible') alertStatus().then(setStatus) }
@@ -67,6 +73,17 @@ export default function AdminAlerts() {
         )}
         {note && <p role="status" className={note.bad ? 'alerts-note bad' : 'alerts-note'}>{note.text}</p>}
       </section>
+
+      {isAdmin && status === 'on' && (
+        <section className="alerts-card">
+          <h2><i className={`alerts-dot${summary ? ' on' : ''}`} />Day summary at 9 PM</h2>
+          <p>Every night: today’s appointments, new patients, money received and due, and tomorrow’s appointments. Only admins get it.</p>
+          <div className="alerts-buttons">
+            {summary && <button type="button" className="admin-btn-primary" disabled={Boolean(busy)} onClick={() => run('summary', sendSummaryNow, 'Sent. It arrives in a few seconds.')}>{busy === 'summary' ? 'Sending...' : 'See today’s now'}</button>}
+            <button type="button" className="admin-btn-outline" disabled={Boolean(busy)} onClick={() => run('switch', () => setDaySummary(!summary).then(() => setSummary(!summary)))}>{summary ? 'Turn off' : 'Turn on'}</button>
+          </div>
+        </section>
+      )}
 
       <section className="alerts-card">
         <h2>Hospital tune</h2>
