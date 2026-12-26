@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { isoDate } from '../lib/dates'
 import { hasCached, useCachedState } from '../lib/pageCache'
 
 // ─── Shared visual atoms ──────────────────────────────────────────
@@ -264,7 +265,7 @@ export default function AdminAnalytics() {
   const [invoices, setInvoices] = useCachedState('analytics-invoices', [])
   const [range, setRange] = useState('30') // days
   const [revFilter, setRevFilter] = useState('month') // today | week | month | custom
-  const [revDate, setRevDate] = useState(new Date().toISOString().split('T')[0])
+  const [revDate, setRevDate] = useState(() => isoDate())
   const [revModal, setRevModal] = useState(null) // 'billed' | 'collected' | 'outstanding' | 'alltime' | null
   const [revModalSearch, setRevModalSearch] = useState('')
 
@@ -337,7 +338,7 @@ export default function AdminAnalytics() {
   const fmtDate = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
   // ─── Revenue ─────────────────────────────────────
-  const todayStr = now.toISOString().split('T')[0]
+  const todayStr = isoDate(now)
 
   function startOfWeek(d) {
     const dt = new Date(d)
@@ -381,7 +382,7 @@ export default function AdminAnalytics() {
   // Last 7 days revenue trend (amount collected, by invoice date)
   const revenueTrend = Array.from({ length: 7 }, (_, i) => {
     const date = daysAgo(6 - i)
-    const dateStr = date.toISOString().split('T')[0]
+    const dateStr = isoDate(date)
     const value = invoices
       .filter(inv => inv.date === dateStr)
       .reduce((s, inv) => s + Number(inv.paid_amount || 0), 0)

@@ -3,7 +3,7 @@
 // bell and the routes of every admin section. Rendered only in the browser
 // (see src/app/admin/[[...slug]]/client.tsx), so it can use window freely.
 import { useState, useEffect, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, NavLink, Link, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { supabase, isConfigured, TENANT_SLUG } from './lib/supabase'
 import { TenantProvider, useTenant, clearBootCache } from './lib/tenant'
 import { clearPageCache } from './lib/pageCache'
@@ -13,9 +13,13 @@ import { presets } from './lib/presets'
 import { sendWhatsApp, waLink } from './lib/whatsapp'
 import { appointmentConfirmationMsg, followUpManualMsg } from './lib/whatsappMessages'
 import lazyWithRetry from './lib/lazyWithRetry'
+import { isMobileNow, useIsMobile } from './mobile/useIsMobile'
+import { MobileDock, MobileTopBar, isHomePath } from './mobile/MobileChrome'
+import './mobile/mobile.css'
 // Devices stays a normal import: its helpers run at login time.
 import AdminDevices, { recordSession, checkRevoked } from './pages/AdminDevices'
 // Each admin section is code-split and downloads only when opened.
+const MobileHome = lazyWithRetry(() => import('./mobile/MobileHome'))
 const AdminBlogList = lazyWithRetry(() => import('./pages/AdminBlogList'))
 const AdminBlogEditor = lazyWithRetry(() => import('./pages/AdminBlogEditor'))
 const AdminGallery = lazyWithRetry(() => import('./pages/AdminGallery'))
@@ -43,7 +47,7 @@ const PAGES = {
   clinic: AdminClinicSettings, settings: AdminSettings, notes: AdminNotes, whatsapp: AdminWhatsApp,
 }
 const [, , section, sub] = window.location.pathname.split('/')
-;(section === 'patients' && sub ? AdminPatientProfile : PAGES[section || 'analytics'])?.preload?.()
+;(section === 'patients' && sub ? AdminPatientProfile : section ? PAGES[section] : isMobileNow() ? MobileHome : AdminAnalytics)?.preload?.()
 
 // Once the first page is up, fetch the rest so menu clicks open instantly
 function usePreloadPages() {
@@ -51,6 +55,7 @@ function usePreloadPages() {
     if (navigator.connection?.saveData) return
     const t = setTimeout(() => {
       AdminPatientProfile.preload()
+      if (isMobileNow()) MobileHome.preload()
       Object.values(PAGES).forEach(p => p.preload())
     }, 2500)
     return () => clearTimeout(t)
@@ -70,7 +75,7 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function AdminHeader() {
+function AdminHeader({ isMobile }) {
   const { doctors } = useTenant()
   const [pending, setPending] = useState([])
   const [knownPatients, setKnownPatients] = useState([])
@@ -190,16 +195,9 @@ function AdminHeader() {
   const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
   const total = pending.length + followUps.length
 
-  return (
-    <>
-      {/* Header bar */}
-      <div className="admin-topbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', marginBottom: '28px', paddingBottom: '16px', borderBottom: '1px solid rgba(15,39,68,0.08)', flexWrap: 'wrap' }}>
-        <span className="admin-topbar-date" style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginRight: 'auto' }}>
-          {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </span>
-
-        {/* Bell with dropdown */}
-        <div style={{ position: 'relative' }}>
+  // Bell with dropdown
+  const bell = (
+        <div className="admin-bell" style={{ position: 'relative' }}>
           <button
             onClick={() => setShowDropdown(p => !p)}
             aria-label="Notifications"
@@ -317,11 +315,24 @@ function AdminHeader() {
             </>
           )}
         </div>
+  )
+
+  return (
+    <>
+      {/* Header bar */}
+      {isMobile ? <MobileTopBar bell={bell} /> : (
+      <div className="admin-topbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', marginBottom: '28px', paddingBottom: '16px', borderBottom: '1px solid rgba(15,39,68,0.08)', flexWrap: 'wrap' }}>
+        <span className="admin-topbar-date" style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginRight: 'auto' }}>
+          {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+        </span>
+
+        {bell}
 
         <a href="/" target="_blank" rel="noreferrer" style={{ background: 'var(--white)', border: '1px solid rgba(15,39,68,0.12)', borderRadius: '2px', padding: '8px 14px', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', fontWeight: 600, textDecoration: 'none', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: '6px' }}>
           🌐 View Site
         </a>
       </div>
+      )}
 
       {/* Toast popup */}
       {showToast && (
@@ -372,7 +383,15 @@ function Loading() {
 function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIosHelp }) {
   const { tenant, isAdmin, memberships, switchTenant, fresh, loadError } = useTenant()
   usePreloadPages()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const isMobile = useIsMobile()
+  const { pathname, search } = useLocation()
+  const navType = useNavigationType()
+  const atHome = isMobile && isHomePath(pathname)
+
+  // On a phone a newly opened page starts at its top; "back" keeps its place
+  useEffect(() => {
+    if (isMobile && navType !== 'POP') window.scrollTo(0, 0)
+  }, [isMobile, navType, pathname, search])
 
   const navGroups = [
     {
@@ -415,13 +434,10 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
   ]
 
   return (
-    <div className="admin-shell">
-      <button className="admin-mobile-toggle" onClick={() => setSidebarOpen(p => !p)}>
-        {sidebarOpen ? '✕' : '☰'} Menu
-      </button>
-
-      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
-        <Link to="/admin" className="admin-sidebar-brand" onClick={() => setSidebarOpen(false)}>
+    <div className={`admin-shell${isMobile ? ' m-shell' : ''}${atHome ? ' m-home' : ''}`}>
+      {!isMobile && (
+      <aside className="admin-sidebar">
+        <Link to="/admin" className="admin-sidebar-brand">
           <img src={smallImage(tenant.logo_url || '/images/logo.png', 128)} alt={tenant.name} className="admin-sidebar-logo-img" style={{ objectFit: 'contain', background: '#fff' }} />
           <p className="admin-sidebar-logo">{tenant.short_name || tenant.name}</p>
         </Link>
@@ -436,7 +452,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
             <div className="admin-nav-group" key={group.label}>
               <p className="admin-nav-group-label"><span className="admin-nav-group-tick" />{group.label}</p>
               {group.items.map(item => (
-                <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`} onClick={() => setSidebarOpen(false)}>
+                <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
                   <span className="admin-nav-icon">{item.icon}</span> {item.label}
                 </NavLink>
               ))}
@@ -450,15 +466,16 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
           <button className="admin-nav-link admin-nav-logout" onClick={onLogout}>🚪 Logout</button>
         </div>
       </aside>
+      )}
 
       {showIosHelp && (
         <div className="admin-ios-help-backdrop" onClick={() => setShowIosHelp(false)}>
           <div className="admin-ios-help-box" onClick={e => e.stopPropagation()}>
             <p className="admin-ios-help-title">📲 Install this app on iPhone</p>
             <ol className="admin-ios-help-steps">
-              <li>Safari ke bottom bar mein <strong>Share</strong> icon (□↑) par tap karein</li>
-              <li>Neeche scroll karke <strong>&quot;Add to Home Screen&quot;</strong> par tap karein</li>
-              <li><strong>&quot;Add&quot;</strong> par tap karein — icon home screen pe aa jayega</li>
+              <li>Tap the <strong>Share</strong> icon (□↑) in Safari&apos;s bottom bar</li>
+              <li>Scroll down and tap <strong>&quot;Add to Home Screen&quot;</strong></li>
+              <li>Tap <strong>&quot;Add&quot;</strong>. The icon appears on your home screen</li>
             </ol>
             <button className="admin-btn-primary" onClick={() => setShowIosHelp(false)}>Got it</button>
           </div>
@@ -466,10 +483,10 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
       )}
 
       <main className="admin-main">
-        <AdminHeader />
+        <AdminHeader isMobile={isMobile} />
         <Suspense fallback={<Loading />}>
         <Routes>
-          <Route index element={<Navigate to="analytics" replace />} />
+          <Route index element={isMobile ? <MobileHome canInstall={canInstall} installApp={installApp} onLogout={onLogout} /> : <Navigate to="analytics" replace />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="calendar" element={<AdminCalendar />} />
           <Route path="patients" element={<AdminPatients />} />
@@ -492,6 +509,7 @@ function AdminLayout({ onLogout, installApp, canInstall, showIosHelp, setShowIos
         </Routes>
         </Suspense>
       </main>
+      {isMobile && !atHome && <MobileDock />}
     </div>
   )
 }
