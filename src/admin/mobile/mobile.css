@@ -21,6 +21,9 @@
 
 /* ---- Home screen ---- */
 .m-home { background: linear-gradient(175deg, color-mix(in srgb, var(--brand) 86%, #5a8cf0), var(--brand) 55%, color-mix(in srgb, var(--brand) 78%, #000)) fixed; }
+/* The hospital's leaf emblem, faint, behind the icons (white version of logo.svg) */
+.m-home { position: relative; isolation: isolate; }
+.m-home::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.13; background: url(/images/logo-watermark.svg) center 56% / min(104vw, 100vh, 560px) no-repeat; }
 .m-home .admin-main { padding: 0 16px 28px; max-width: 520px; margin: 0 auto; color: #fff; }
 .m-homebar { display: flex; align-items: center; gap: 11px; padding: 16px 2px 13px; }
 .m-homebar > img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 12px; padding: 4px; flex: none; }
