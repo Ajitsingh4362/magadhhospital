@@ -56,7 +56,7 @@ serve several clinics, and Row Level Security keeps each clinic's data separate.
 
 Without these, booking asks the visitor to call instead, and the Patient Login link is hidden.
 
-Automatic WhatsApp messages need SRK's separate `whatsapp-notifier` service, which is not part of this repo.
+Automatic WhatsApp messages are sent by the separate service in `whatsapp-notifier/`, deployed on Render; see its README.
 
 ### Database tests
 `supabase/tests/rls_test.sql` checks the isolation between clinics on a throwaway local Postgres
