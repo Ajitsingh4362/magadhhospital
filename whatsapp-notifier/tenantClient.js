@@ -1,8 +1,8 @@
 // tenantClient.js
 // The database is shared by several clinics (multi-tenant): every table has a
-// tenant_id column. This service runs for ONE clinic (TENANT_ID) with the
-// service_role key, which skips row level security, so this wrapper adds the
-// clinic filter to every query instead:
+// tenant_id column. This service runs for ONE clinic (TENANT_ID). Row level
+// security already limits its login to that clinic; this wrapper also adds the
+// clinic filter to every query:
 //   select / update / delete  -> .eq('tenant_id', TENANT_ID)
 //   insert / upsert           -> tenant_id is set on every row
 // index.js and supabaseAuthState.js use it exactly like a normal Supabase

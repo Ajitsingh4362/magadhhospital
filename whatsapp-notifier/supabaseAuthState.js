@@ -123,6 +123,9 @@ async function useSupabaseAuthState(supabase) {
   }
 
   const creds = (await readData('creds')) || initAuthCreds()
+  // readData() also returns null when the database can't be read. Starting with
+  // empty creds then would overwrite the linked session, so stop and retry later.
+  if (!cache.has('creds')) throw new Error('Could not read the saved WhatsApp session from the database')
 
   return {
     state: {

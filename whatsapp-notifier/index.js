@@ -106,24 +106,41 @@ const contactsCache = {} // jid -> { id, name, notify }
 const pendingSends = {} // messageId -> { resolve } — waiting for delivery ack
 let sendQueue = Promise.resolve() // serializes all outgoing sends so they're spaced out, not bursty
 
-// The clinic database (shared by several clinics: multi-tenant). This is a
-// trusted backend-only service (never exposed to a browser), so it uses the
-// service_role key (Supabase -> Settings -> API Keys -> secret key). That key
-// skips row level security, so every query goes through tenantClient(), which
-// limits it to this clinic's rows (TENANT_ID).
-// TENANT_ID is fixed to Magadh Hospital on purpose, not read from Render: the
-// database also holds SRK City Hospital, and a wrong id there would take over
-// SRK's WhatsApp session and message SRK's patients. (The id is not a secret.)
+// The clinic database is shared with SRK City Hospital, so this service must
+// not hold the project's secret key: whoever can open its Render account could
+// then read SRK's patients. It signs in as its own user instead, and the
+// database (row level security, supabase/magadh-whatsapp-login.sql) shows that
+// user Magadh's rows only. tenantClient() still names the clinic on every query.
+// The address, publishable key and clinic id below are public, not secrets.
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://jmctnehgjtdshpiqarps.supabase.co'
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
+const SUPABASE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_F3JNUgWEH6taA8GHHzfBbg__HWjmDsI'
 const TENANT_ID = '556d96f8-ce07-4dcc-94f5-03e967e86039' // tenants.slug = 'magadh'
-for (const [name, value] of Object.entries({ SUPABASE_SERVICE_ROLE_KEY: SUPABASE_KEY })) {
-  if (!value) {
-    console.error(`${name} is not set. Add it in Render -> Environment.`)
-    process.exit(1)
-  }
+const LOGIN_EMAIL = process.env.WHATSAPP_LOGIN_EMAIL || 'whatsapp@magadhhospital.in'
+const LOGIN_PASSWORD = process.env.WHATSAPP_LOGIN_PASSWORD
+if (!LOGIN_PASSWORD) {
+  console.error('WHATSAPP_LOGIN_PASSWORD is not set. Add it in Render -> Environment.')
+  process.exit(1)
 }
-const supabase = tenantClient(createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }), TENANT_ID)
+if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  console.warn('SUPABASE_SERVICE_ROLE_KEY is set but not used. Delete it from Render: it opens every hospital\'s data.')
+}
+const db = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: true } })
+const supabase = tenantClient(db, TENANT_ID)
+
+// Signs in when there is no valid session (at start, or if a renewal failed).
+// Throws when it can't: reading the WhatsApp session while signed out finds
+// nothing, and would replace the linked session with an empty one.
+let signingIn = null
+async function ensureSignedIn() {
+  const { data } = await db.auth.getSession()
+  if (data?.session) return
+  signingIn = signingIn || db.auth.signInWithPassword({ email: LOGIN_EMAIL, password: LOGIN_PASSWORD })
+    .finally(() => { signingIn = null })
+  const { error } = await signingIn
+  if (error) throw new Error(`Database login failed for ${LOGIN_EMAIL}: ${error.message}`)
+  console.log('Signed in to the database as', LOGIN_EMAIL)
+}
+setInterval(() => { ensureSignedIn().catch((err) => console.error(err.message)) }, 60 * 1000)
 
 // Optional shared secret that lets an external scheduler (e.g. a free
 // cron-job.org task) call the /check-* endpoints directly as a backup to
@@ -336,6 +353,8 @@ async function openSocket(gen) {
   // Render free-tier restarts after the service spins down from inactivity.
   // If we're reconnecting, let the previous connection's key writes finish first.
   if (authStore) await waitAtMost(authStore.flush().catch(() => {}), 15000)
+  if (gen !== socketGen) return
+  await ensureSignedIn()
   if (gen !== socketGen) return
   authStore = await useSupabaseAuthState(supabase)
   if (gen !== socketGen) return

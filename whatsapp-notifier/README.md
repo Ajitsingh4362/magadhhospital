@@ -6,13 +6,14 @@ booking confirmation, and the scheduled ones (appointment reminder the day
 before, follow-up reminder, birthday wish, feedback, 7-day follow-up).
 
 Copied from SRK City Hospital's notifier (`srk-city-Hospital/whatsapp-notifier`).
-Differences: the clinic id is fixed to Magadh in `index.js` (both hospitals share
-one database), and the hospital's name and website are the defaults.
+Differences: it signs in to the database as its own user, which can see
+Magadh's rows only (both hospitals share one database), instead of using the
+secret key; the clinic id is fixed; the hospital's name and website are defaults.
 
 ## Deploy on Render (free)
 
-The tables already exist in the shared Supabase project. A new project needs
-`supabase/migrations/20261218000000_whatsapp_notifier.sql` first.
+The tables already exist in the shared Supabase project. The service's login is
+set up once with `supabase/magadh-whatsapp-login.sql` (steps at its top).
 
 1. Render -> **New -> Web Service** -> this repo. Root Directory
    `whatsapp-notifier`, Build `npm install`, Start `npm start`, Instance: Free.
@@ -20,7 +21,7 @@ The tables already exist in the shared Supabase project. A new project needs
 
    | Key | Value |
    |---|---|
-   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase -> Settings -> API Keys -> a **secret** key (`sb_secret_...`). It opens the data of every hospital in the project, so keep it in Render only. |
+   | `WHATSAPP_LOGIN_PASSWORD` | password of the Supabase user `whatsapp@magadhhospital.in` |
    | `ADMIN_EMAILS` | admin panel login emails allowed to use WhatsApp, comma separated |
    | `CRON_SECRET` | optional, any long random text, for `supabase/whatsapp_scheduler.sql` |
    | `GOOGLE_REVIEW_LINK` | optional |
@@ -40,3 +41,5 @@ The session is saved in Supabase, so restarts don't need a new scan.
 - Baileys is not WhatsApp's official API. Normal messages to the hospital's own
   patients are fine; bulk sending can get the number banned, so festival and
   promo messages stay off unless `ENABLE_BULK_BROADCASTS=true`.
+- Never put the Supabase secret key (`sb_secret_...`) here: it opens SRK City
+  Hospital's data too.
