@@ -3,6 +3,8 @@ import { useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { isoDate } from '../lib/dates'
 import { hasCached, useCachedState } from '../lib/pageCache'
+import { useIsMobile } from '../mobile/useIsMobile'
+import MobileAnalytics from '../mobile/MobileAnalytics'
 
 // ─── Shared visual atoms ──────────────────────────────────────────
 
@@ -259,6 +261,9 @@ function RingChart({ segments, size = 148, strokeWidth = 18 }) {
 
 export default function AdminAnalytics() {
   const navigate = useNavigate()
+  const isMobile = useIsMobile()
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [loading, setLoading] = useState(() => !hasCached('analytics-appts'))
   const [appts, setAppts] = useCachedState('analytics-appts', [])
   const [patients, setPatients] = useCachedState('analytics-patients', [])
@@ -271,20 +276,23 @@ export default function AdminAnalytics() {
 
   useEffect(() => {
     async function fetchAll() {
-      const [{ data: a }, { data: p }, { data: inv }] = await Promise.all([
+      const [a, p, inv] = await Promise.all([
         supabase.from('appointments').select('id, name, phone, service, status, created_at').order('created_at', { ascending: true }),
         supabase.from('patients').select('id, name, phone, created_at').order('created_at', { ascending: true }),
         supabase.from('patient_invoices').select('patient_id, date, total_amount, paid_amount').order('date', { ascending: true }),
       ])
-      setAppts(a || [])
-      setPatients(p || [])
-      setInvoices(inv || [])
+      // Keep what is already on the screen if something could not be loaded
+      if (a.data) setAppts(a.data)
+      if (p.data) setPatients(p.data)
+      if (inv.data) setInvoices(inv.data)
+      setFailed(!(a.data && p.data && inv.data))
       setLoading(false)
     }
     fetchAll()
-  }, [])
+  }, [attempt])
 
   if (loading) return <div className="admin-panel"><p className="admin-empty">Loading analytics...</p></div>
+  if (isMobile) return <MobileAnalytics appts={appts} patients={patients} invoices={invoices} failed={failed} onRetry={() => setAttempt(n => n + 1)} />
 
   const now = new Date()
   const daysAgo = (n) => new Date(now - n * 86400000)

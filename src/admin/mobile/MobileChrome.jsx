@@ -29,6 +29,7 @@ function pageInfo({ pathname, search }) {
     return view ? { title: view, parent: pathname } : { title: 'Patient', parent: '/admin/patients' }
   }
   if (section === 'posts' && sub) return { title: 'Blog Post', parent: '/admin/posts' }
+  if (section === 'analytics' && new URLSearchParams(search).has('list')) return { title: 'Amounts', parent: pathname }
   return { title: TITLES[section] || 'Admin', parent: '/admin' }
 }
 
