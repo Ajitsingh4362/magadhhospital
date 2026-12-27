@@ -168,7 +168,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </Link>
               )}
             </div>
-            <div id="book" className="stagger scroll-mt-24 lg:mb-2">
+            <div id="book" className="stagger relative z-10 scroll-mt-24 lg:mb-2">
               {/* Floating badges above the booking card (laptops) */}
               <div className="mb-6 hidden flex-col items-end gap-3 lg:flex">
                 <span className="depth float-slow inline-flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 backdrop-blur-md" style={{ "--depth": 18 } as React.CSSProperties}>
