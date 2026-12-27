@@ -1,61 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CalendarCheck, CalendarDays, CheckCircle2, Phone, RotateCcw, Send, Siren } from "lucide-react";
+import { useState } from "react";
+import { CalendarCheck, CheckCircle2, Phone, RotateCcw, Send, Siren } from "lucide-react";
 import { hospital, telHref, visibleServices, type Locale } from "@/content/site";
 import { ui } from "@/content/ui";
-import { DateCalendar, formatDay } from "@/components/date-calendar";
-
-const DAYS = [
-  { offset: 0, en: "Today", hi: "आज" },
-  { offset: 1, en: "Tomorrow", hi: "कल" },
-] as const;
-
-/** How many days ahead the calendar can go. */
-const MAX_DAYS = 90;
-
-/** YYYY-MM-DD in India, `offset` days from today. */
-function istDate(offset: number) {
-  return new Date(Date.now() + offset * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-}
+import { DayPicker, dayToDate, type Day } from "@/components/day-picker";
 
 /** Booking card for the home hero: department, day, name and phone, sent to the hospital's admin panel. */
 export function QuickBook({ lang }: { lang: Locale }) {
   const f = ui.form;
   const hi = lang === "hi";
-  /** 0 = today, 1 = tomorrow, or a YYYY-MM-DD date from the calendar */
-  const [day, setDay] = useState<number | string>(0);
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const daysRef = useRef<HTMLFieldSetElement>(null);
-  const calendarButton = useRef<HTMLButtonElement>(null);
+  const [day, setDay] = useState<Day>(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [bookedName, setBookedName] = useState("");
-
-  // The calendar closes on a tap outside it or on Escape
-  useEffect(() => {
-    if (!calendarOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (!daysRef.current?.contains(e.target as Node)) setCalendarOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setCalendarOpen(false);
-      calendarButton.current?.focus();
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [calendarOpen]);
-
-  function pickDate(date: string) {
-    setDay(date === istDate(0) ? 0 : date === istDate(1) ? 1 : date);
-    setCalendarOpen(false);
-    calendarButton.current?.focus();
-  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -71,7 +29,7 @@ export function QuickBook({ lang }: { lang: Locale }) {
       const res = await fetch("/api/appointment", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...data, phone, date: typeof day === "string" ? day : istDate(day), lang }),
+        body: JSON.stringify({ ...data, phone, date: dayToDate(day), lang }),
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.saved) throw new Error("not saved");
@@ -86,11 +44,6 @@ export function QuickBook({ lang }: { lang: Locale }) {
   const card = "beam rounded-[1.75rem] bg-white/10 p-5 ring-1 ring-white/20 backdrop-blur-xl sm:p-6";
   const field =
     "w-full rounded-xl bg-white/95 px-4 py-3 text-[15px] text-ink outline-none ring-1 ring-ink/10 transition placeholder:text-ink-soft/60 focus:ring-2 focus:ring-accent-500";
-
-  const dayButton = (on: boolean) =>
-    `rounded-xl py-2.5 text-sm font-semibold transition ${
-      on ? "bg-accent-500 text-white" : "bg-white/10 text-white/85 ring-1 ring-white/20 hover:bg-white/20"
-    }`;
 
   const emergency = (
     <a href={telHref(hospital.emergencyPhone)} className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-white/80 hover:text-white">
@@ -141,45 +94,7 @@ export function QuickBook({ lang }: { lang: Locale }) {
           ))}
         </select>
 
-        <fieldset ref={daysRef} className="relative">
-          <legend className="sr-only">{f.date[lang]}</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {DAYS.map((d) => (
-              <button
-                key={d.offset}
-                type="button"
-                aria-pressed={day === d.offset}
-                onClick={() => { setDay(d.offset); setCalendarOpen(false); }}
-                className={dayButton(day === d.offset)}
-              >
-                {d[lang]}
-              </button>
-            ))}
-            <button
-              ref={calendarButton}
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={typeof day === "string" ? formatDay(day, lang, { day: "numeric", month: "long", year: "numeric" }) : f.date[lang]}
-              aria-expanded={calendarOpen}
-              onClick={() => setCalendarOpen((open) => !open)}
-              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${dayButton(typeof day === "string")}`}
-            >
-              <CalendarDays className="size-4 shrink-0" />
-              {typeof day === "string" ? formatDay(day, lang) : hi ? "तारीख" : "Date"}
-            </button>
-          </div>
-          {calendarOpen && (
-            <div role="dialog" aria-label={f.date[lang]} className="absolute inset-x-0 top-full z-20 mt-2 rounded-2xl bg-white p-3 shadow-2xl ring-1 ring-ink/10">
-              <DateCalendar
-                lang={lang}
-                value={typeof day === "string" ? day : istDate(day)}
-                min={istDate(0)}
-                max={istDate(MAX_DAYS)}
-                onPick={pickDate}
-              />
-            </div>
-          )}
-        </fieldset>
+        <DayPicker lang={lang} day={day} onChange={setDay} dark />
 
         <label className="sr-only" htmlFor="qb-name">{f.name[lang]}</label>
         <input id="qb-name" name="name" required autoComplete="name" placeholder={f.name[lang]} className={field} />
