@@ -7,6 +7,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }];
   },
+  // Printed on the QR banners in the city: never remove /book. It is a temporary redirect,
+  // so the page it opens can be changed later without printing the banners again.
+  async redirects() {
+    return [
+      { source: "/book", destination: "/hi/contact#book", permanent: false },
+      { source: "/:lang(hi|en)/book", destination: "/:lang/contact#book", permanent: false },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
